@@ -4,84 +4,374 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#17251f">
-<link rel="manifest" href="manifest.json">
-<title>Tai Ahom Smart Writer</title>
+<title>Tai Ahom Smart Writer — Dictionary Engine v0.7</title>
 <style>
-:root{--bg:#f5f2e9;--ink:#17251f;--gold:#b68b42;--card:#fffdf7;--muted:#6d746e}
+:root{--bg:#f5f2e9;--ink:#17251f;--gold:#b68b42;--card:#fffdf7;--muted:#6d746e;--line:#e4ddce}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Noto Sans Assamese",sans-serif}
-header{background:var(--ink);color:#f4d58d;padding:22px 18px 18px;border-bottom:4px solid var(--gold)}
-header h1{font-size:23px;margin:0}header p{margin:6px 0 0;color:#e9d9b5;font-size:13px}
-main{max-width:760px;margin:auto;padding:16px}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}
-button,select,textarea,input{font:inherit}button{border:0;border-radius:12px;padding:11px 13px;background:var(--ink);color:white;font-weight:600}
-.tabs button{background:#e5dfd0;color:var(--ink)}.tabs button.active{background:var(--gold);color:#fff}
-.card{background:var(--card);border:1px solid #e4ddce;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #1b2a2010}
-label{display:block;font-weight:650;margin:12px 0 6px}
-textarea,input,select{width:100%;padding:12px;border:1px solid #cfc7b6;border-radius:10px;background:white;color:#17251f}
-textarea{min-height:112px;resize:vertical}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.row button{flex:1}
-.small{font-size:12px;color:var(--muted);line-height:1.5}.output{min-height:76px;background:#f4efe3;border-radius:10px;padding:14px;white-space:pre-wrap;font-size:22px}
-.notice{background:#fff4d9;border-left:4px solid var(--gold);padding:11px;border-radius:8px;font-size:13px;line-height:1.5}
-.hidden{display:none}.foot{text-align:center;color:var(--muted);font-size:12px;padding:22px}
+header{background:var(--ink);color:#f4d58d;padding:22px 18px 18px;border-bottom:4px solid var(--gold)}header h1{font-size:23px;margin:0}header p{margin:6px 0 0;color:#e9d9b5;font-size:13px}
+main{max-width:760px;margin:auto;padding:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #1b2a2010}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 14px}.tabs button{padding:10px 6px;font-size:14px}@media(max-width:420px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}button,select,textarea,input{font:inherit}button{border:0;border-radius:12px;padding:11px 13px;background:var(--ink);color:white;font-weight:600}.tabs button{background:#e5dfd0;color:var(--ink)}.tabs button.active{background:var(--gold);color:#fff}
+label{display:block;font-weight:650;margin:12px 0 6px}textarea,input,select{width:100%;padding:12px;border:1px solid #cfc7b6;border-radius:10px;background:white;color:var(--ink)}textarea{min-height:112px;resize:vertical}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.row button{flex:1}.small{font-size:12px;color:var(--muted);line-height:1.5}.output{min-height:76px;background:#f4efe3;border-radius:10px;padding:14px;white-space:pre-wrap;font-size:20px}
+.hidden{display:none}.foot{text-align:center;color:var(--muted);font-size:12px;padding:22px}.notice{background:#fff4d9;border-left:4px solid var(--gold);padding:11px;border-radius:8px;font-size:13px;line-height:1.5}
+.result-list{display:grid;gap:10px;margin-top:12px}.entry{border:1px solid var(--line);background:#fffefa;border-radius:12px;padding:12px}.entry h3{margin:0 0 6px;font-size:18px}.entry p{margin:4px 0;font-size:14px;line-height:1.45}.tag{display:inline-block;background:#eee7d8;border-radius:20px;padding:3px 8px;font-size:11px;margin:2px 4px 2px 0}.entry .source{color:var(--muted);font-size:12px}.count{font-size:12px;color:var(--muted);margin-top:8px}.rule h3{margin:0 0 8px;font-size:17px}.rule p,.rule li{font-size:14px;line-height:1.55}.rule ul{padding-left:20px;margin:8px 0}.source-label{font-size:12px;color:var(--muted);margin-top:8px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:520px){.form-grid{grid-template-columns:1fr}}.entry-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.entry-actions button{font-size:12px;padding:8px 10px}.pending{background:#fff4d9}.caution{background:#fff4d9;border-left:4px solid var(--gold);padding:11px;border-radius:8px;font-size:13px;line-height:1.5}.backup-status{padding:10px;border-radius:10px;background:#edf4ed;font-size:13px;line-height:1.5}.backup-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.backup-actions button{min-height:48px}@media(max-width:420px){.backup-actions{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header><h1>TAI AHOM SMART WRITER</h1><p>Preserve · Write · Speak · Learn</p></header>
 <main>
-<div class="card">
-<label for="mode">লিখন পদ্ধতি</label>
-<select id="mode"><option value="historical">ঐতিহাসিক টাঈ আহোম (Historical)</option><option value="modern">আধুনিক টাঈ আহোম (Modern)</option></select>
-<p class="small">দুয়োটা পদ্ধতি পৃথককৈ ৰখা হৈছে। কোনো অযাচিত বানান বা উচ্চাৰণ নিজে সৃষ্টি কৰা নহ'ব।</p>
-</div>
-<nav class="tabs">
-<button class="active" data-tab="writer">লিখক</button><button data-tab="voice">কথা কওক</button><button data-tab="dictionary">অভিধান</button>
-</nav>
-<section id="writer" class="panel">
-<div class="card">
-<h2>লিখন আৰু অনুবাদ</h2>
-<label for="source">আপোনাৰ বাক্য</label>
-<textarea id="source" placeholder="অসমীয়া / English / Hindi-ত লিখক..."></textarea>
-<div class="row"><button id="check">শব্দভঁৰালত বিচাৰক</button><button id="clear" type="button">মচক</button></div>
-<label>টাঈ আহোম ফলাফল</label><div class="output" id="result">প্ৰমাণিত শব্দভঁৰাল যোগ হ'লে ফলাফল ইয়াত দেখা যাব।</div>
-<div class="row"><button id="copy">ফলাফল Copy</button></div>
-<p class="small" id="status">এতিয়ালৈকে প্ৰমাণিত অনুবাদৰ ডেটা সংযোজন কৰা হোৱা নাই।</p>
-</div>
-<div class="notice"><b>গুৰুত্বপূৰ্ণ:</b> এই প্ৰথম Prototype-ত ভুল অনুবাদ দেখুওৱাৰ সলনি অজানা শব্দৰ বাবে “তথ্য উপলব্ধ নহয়” দেখুৱায়। পৃষ্ঠা ১৪–২৩-ৰ অধ্যয়ন-সাৰাংশক সম্পূৰ্ণ অভিধান বুলি ধৰা হোৱা নাই।</div>
-</section>
-<section id="voice" class="panel hidden">
-<div class="card">
-<h2>কথাৰ পৰা লিখন</h2>
-<p>মাইক্ৰ'ফোনে সমৰ্থন কৰা ভাষাত কোৱা কথাখিনি প্ৰথমে লিখিত ৰূপলৈ আনিব পাৰিব। তাৰ পিছত টাঈ আহোমলৈ অনুবাদৰ বাবে শব্দভঁৰালৰ সহায় ল'ব লাগিব।</p>
-<label for="speechLang">কথা কোৱা ভাষা</label>
-<select id="speechLang"><option value="as-IN">অসমীয়া</option><option value="en-IN">English</option><option value="hi-IN">हिन्दी</option><option value="bn-IN">বাংলা</option></select>
-<div class="row"><button id="startVoice">মাইক্ৰ'ফোন আৰম্ভ</button><button id="stopVoice">বন্ধ কৰক</button></div>
-<label for="voiceText">শুনা কথাৰ লিখিত ৰূপ</label><textarea id="voiceText" placeholder="আপোনাৰ কথা ইয়াত লিখা হ'ব..."></textarea>
-<p class="small" id="voiceStatus">Browser আৰু device-ৰ অনুমতি/সমৰ্থনৰ ওপৰত Voice Input নিৰ্ভৰ কৰে।</p>
-</div>
-</section>
+<div class="card"><label for="mode">লিখন পদ্ধতি</label><select id="mode"><option value="historical">ঐতিহাসিক টাঈ আহোম (Historical)</option><option value="modern">আধুনিক টাঈ আহোম (Modern)</option></select><p class="small">দুয়োটা পদ্ধতি পৃথককৈ ৰখা হৈছে। কোনো অযাচিত বানান বা উচ্চাৰণ নিজে সৃষ্টি কৰা নহ'ব। বৰ্তমানৰ অভিধানৰ তথ্যসমূহ উৎসৰ ঐতিহাসিক উদাহৰণৰ পৰা লোৱা।</p></div>
+<nav class="tabs"><button class="active" data-tab="writer">লিখক</button><button data-tab="voice">কথা কওক</button><button data-tab="dictionary">অভিধান</button><button data-tab="rules">ভাষা-নিয়ম</button></nav>
+<section id="writer" class="panel"><div class="card"><h2>লিখন আৰু অনুবাদ</h2><label for="source">আপোনাৰ বাক্য</label><textarea id="source" placeholder="অসমীয়া / English / Hindi-ত লিখক..."></textarea><div class="row"><button id="check">শব্দভঁৰালত বিচাৰক</button><button id="clear" type="button">মচক</button></div><label>টাঈ আহোম ফলাফল</label><div class="output" id="result">প্ৰমাণিত শব্দভঁৰাল যোগ হ'লে ফলাফল ইয়াত দেখা যাব।</div><div class="row"><button id="copy">ফলাফল Copy</button></div><p class="small" id="status">এতিয়ালৈকে প্ৰমাণিত বাক্য-অনুবাদৰ ডেটা সংযোজন কৰা হোৱা নাই।</p></div><div class="notice"><b>গুৰুত্বপূৰ্ণ:</b> অভিধানত শব্দ বিচাৰিব পাৰি; কিন্তু সম্পূৰ্ণ বাক্যৰ অনুবাদ এতিয়াও সক্ৰিয় নহয়।</div></section>
+<section id="voice" class="panel hidden"><div class="card"><h2>কথাৰ পৰা লিখন</h2><p>মাইক্ৰ'ফোনে সমৰ্থন কৰা ভাষাত কোৱা কথাখিনি প্ৰথমে লিখিত ৰূপলৈ আনিব পাৰিব। তাৰ পিছত অভিধানত শব্দ বিচাৰিব পাৰিব।</p><label for="speechLang">কথা কোৱা ভাষা</label><select id="speechLang"><option value="as-IN">অসমীয়া</option><option value="en-IN">English</option><option value="hi-IN">हिन्दी</option><option value="bn-IN">বাংলা</option></select><div class="row"><button id="startVoice">মাইক্ৰ'ফোন আৰম্ভ</button><button id="stopVoice">বন্ধ কৰক</button></div><label for="voiceText">শুনা কথাৰ লিখিত ৰূপ</label><textarea id="voiceText" placeholder="আপোনাৰ কথা ইয়াত লিখা হ'ব..."></textarea><p class="small" id="voiceStatus">Browser আৰু device-ৰ অনুমতি/সমৰ্থনৰ ওপৰত Voice Input নিৰ্ভৰ কৰে।</p><div class="row"><button id="searchVoice">এই লিখনি অভিধানত বিচাৰক</button></div></div></section>
 <section id="dictionary" class="panel hidden">
-<div class="card">
-<h2>টাঈ আহোম অভিধান</h2>
-<label for="lookup">শব্দ বিচাৰক</label><input id="lookup" placeholder="Roman spelling বা অৰ্থ লিখক">
-<div class="output" id="dictResult" style="font-size:16px">প্ৰমাণিত শব্দভঁৰাল এতিয়াও যোগ কৰা হোৱা নাই।</div>
-<p class="small">প্ৰতিটো শব্দৰ সৈতে মূল উৎস, লিপি, Roman ৰূপ, অৰ্থ আৰু নিশ্চিততাৰ স্তৰ সংৰক্ষণ কৰা হ'ব।</p>
-</div>
+ <div class="card">
+  <h2>টাঈ আহোম উন্নত অভিধান</h2>
+  <p class="small">Roman spelling, English meaning অথবা অসমীয়া অৰ্থৰ দ্বাৰা বিচাৰক। অসমীয়া অৰ্থ নথিভুক্ত নোহোৱা শব্দত অনুমান কৰি অৰ্থ যোগ কৰা নহয়।</p>
+  <label for="lookup">শব্দ / অৰ্থ বিচাৰক</label>
+  <input id="lookup" type="search" placeholder="Roman / English / অসমীয়া অৰ্থ লিখক..." autocomplete="off">
+  <p class="count" id="dictCount">উৎস-সমৰ্থিত ১৫টা অভিধান-নথি</p>
+  <div class="result-list" id="dictResults" aria-live="polite"></div>
+  <div class="row"><button id="exportDictionary" type="button">অভিধান JSON Export</button><button id="downloadCSV" type="button">CSV Export</button></div>
+ </div>
+ <div class="card">
+  <h3>নতুন শব্দ যোগ কৰক</h3>
+  <p class="small">আপুনি যোগ কৰা নতুন নথি প্ৰথমে “যাচাই অপেক্ষমাণ” হিচাপে সংৰক্ষিত হ’ব। মূল উৎস-পৃষ্ঠা আৰু অৰ্থ নিশ্চিত নোহোৱালৈকে ইয়াক প্ৰমাণিত অভিধানৰ অংশ বুলি ধৰা নহ’ব।</p>
+  <form id="addWordForm">
+   <div class="form-grid">
+    <div><label for="newGlyph">মূল Tai Ahom লিপি (Glyph)</label><textarea id="newGlyph" rows="2" placeholder="মূল কিতাপ/নথিৰ পৰা হুবহু Tai Ahom glyph লিখক বা paste কৰক"></textarea><p class="small">মূল লিপিৰ ৰূপ নিশ্চিত নহ’লে খালী ৰাখক। অনুমান কৰি glyph লিখিব নালাগে।</p></div>
+    <div><label for="newRoman">Roman spelling / শব্দ</label><input id="newRoman" required placeholder="ইংৰাজী A–Z আখৰেৰে টাঈ আহোম শব্দ"></div>
+    <div><label for="newEnglish">English meaning</label><input id="newEnglish" placeholder="উৎসত থকা অৰ্থ"></div>
+    <div><label for="newAssamese">অসমীয়া অৰ্থ</label><input id="newAssamese" placeholder="নিশ্চিত হ’লে লিখক"></div>
+    <div><label for="newPronunciation">উচ্চাৰণ / Roman ৰূপ</label><input id="newPronunciation" placeholder="উৎসত থকা ৰূপ"></div>
+    <div><label for="newPage">উৎস-পৃষ্ঠা</label><input id="newPage" type="number" min="1" placeholder="যেনে ২৪"></div>
+    <div><label for="newSourceNote">উৎসৰ টোকা</label><input id="newSourceNote" placeholder="গ্ৰন্থ / অধ্যায় / পৃষ্ঠা"></div>
+   </div>
+   <div class="row"><button type="submit">নথি সংৰক্ষণ কৰক</button><button id="resetWordForm" type="button">ফৰ্ম মচক</button></div>
+   <p class="small" id="addWordStatus" aria-live="polite">মূল Tai Ahom glyph আৰু Roman spelling পৃথককৈ লিখিব। নতুন শব্দ এই Browser-ৰ local storage-ত সংৰক্ষিত হ’ব। অন্য ফোনত নিজে Export/Import কৰিব লাগিব।</p>
+  </form>
+ </div>
+
+ <div class="card" id="cloudCard">
+  <h3>Cloud Database সংযোগ (Supabase)</h3>
+  <p class="small">এই সুবিধাৰ জৰিয়তে নিজৰ Supabase project-ত লগ-ইন কৰি অভিধান sync কৰিব পাৰিবা। Project URL আৰু publishable/anon key নিজৰ Supabase dashboard-ৰ পৰা ল’ব লাগিব। Service role key কেতিয়াও ইয়াত নিদিবা।</p>
+  <label for="supabaseUrl">Supabase Project URL</label>
+  <input id="supabaseUrl" type="url" placeholder="https://your-project.supabase.co" autocomplete="url">
+  <label for="supabaseAnonKey">Publishable key / anon public key</label>
+  <input id="supabaseAnonKey" type="password" placeholder="sb_publishable_... অথবা legacy anon key" autocomplete="off">
+  <div class="row">
+   <button id="saveCloudConfig" type="button">সংযোগৰ তথ্য সংৰক্ষণ</button>
+   <button id="sendMagicLink" type="button">Email Login Link পঠিয়াওক</button>
+  </div>
+  <label for="cloudEmail">নিজৰ Email</label>
+  <input id="cloudEmail" type="email" placeholder="আপোনাৰ email address" autocomplete="email">
+  <div class="row">
+   <button id="cloudSync" type="button">Cloud Sync কৰক</button>
+   <button id="cloudSignOut" type="button">Logout</button>
+  </div>
+  <p id="cloudStatus" class="backup-status" aria-live="polite">Cloud এতিয়াও সংযোগ কৰা হোৱা নাই। প্ৰথমে Supabase project আৰু table সাজু কৰিব লাগিব।</p>
+  <details>
+   <summary><b>Supabase Table তৈয়াৰ কৰাৰ SQL</b></summary>
+   <p class="small">Supabase Dashboard → SQL Editor → New query-ত তলৰ SQL paste কৰি Run কৰিবা।</p>
+   <pre id="supabaseSql" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#f4efe3;padding:12px;border-radius:10px;font-size:12px">create table if not exists public.dictionary_entries (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  entry_id text not null,
+  glyph text,
+  roman text not null,
+  meaning text,
+  assamese text,
+  spelling text,
+  page text,
+  source_note text,
+  status text default 'pending',
+  updated_at timestamptz not null default now(),
+  unique (user_id, entry_id)
+);
+
+alter table public.dictionary_entries enable row level security;
+
+create policy "Users can read their own dictionary"
+on public.dictionary_entries for select
+to authenticated
+using (auth.uid() = user_id);
+
+create policy "Users can insert their own dictionary"
+on public.dictionary_entries for insert
+to authenticated
+with check (auth.uid() = user_id);
+
+create policy "Users can update their own dictionary"
+on public.dictionary_entries for update
+to authenticated
+using (auth.uid() = user_id)
+with check (auth.uid() = user_id);
+
+create policy "Users can delete their own dictionary"
+on public.dictionary_entries for delete
+to authenticated
+using (auth.uid() = user_id);</pre>
+   <button id="copySupabaseSql" type="button">SQL Copy কৰক</button>
+  </details>
+  <div class="notice"><b>সুৰক্ষা:</b> এই সংস্কৰণে Email OTP / Magic Link Login ব্যৱহাৰ কৰে। প্ৰতিজন ব্যৱহাৰকাৰীয়ে নিজৰ user_id-ৰ নথিহে চাব/সলনি কৰিব পাৰিব। Supabase-ত RLS policy সক্ৰিয় নকৰাকৈ Cloud Sync নকৰিবা।</div>
+ </div>
+
+ <div class="card">
+  <h3>অভিধান Backup আৰু Restore</h3>
+  <p class="small">নতুন শব্দ এই Browser-ৰ local storage-ত স্বয়ংক্ৰিয়ভাৱে সংৰক্ষিত হয়। সুৰক্ষাৰ বাবে মাজে মাজে Backup ডাউনলোড কৰি Google Drive বা আন নিৰাপদ ঠাইত ৰাখিবা। ফোন/Browser সলনি কৰিলে Backup ফাইল Import কৰিব পাৰিবা।</p>
+  <div class="backup-actions"><button id="backupNow" type="button">এতিয়াই Backup ডাউনলোড</button><button id="restoreBackup" type="button">Backup Import / Restore</button></div>
+  <input id="backupFile" type="file" accept=".json,application/json" hidden>
+  <p id="backupStatus" class="backup-status" aria-live="polite">Local সংৰক্ষণ সক্ৰিয়। Cloud Sync সংযোগ কৰিবলৈ নিজৰ Supabase project-ৰ URL আৰু public key লাগিব।</p>
+  <div class="notice"><b>গুৰুত্বপূৰ্ণ:</b> এই সংস্কৰণে Cloud-ত নিজে নিজে Sync নকৰে। Cloud Database সংযোগৰ বাবে Supabase Project URL আৰু Publishable/Anon Key লাগিব। কোনো Secret বা Service Role Key ইয়াত নিদিবা।</div>
+ </div>
+ <div class="notice"><b>উৎস আৰু সীমাবদ্ধতা:</b> ১৫টা মূল নথি অধ্যয়ন-পৃষ্ঠা ১৪–১৫ৰ পৰা লোৱা হৈছে। মূল Tai Ahom glyph কিছুমান অস্পষ্ট হোৱাৰ বাবে বৰ্তমানৰ নথিত দেখুওৱা হোৱা নাই; নতুন নথিত glyph পৃথককৈ যোগ কৰিব পাৰিব। নতুনকৈ যোগ কৰা নথি পৃথককৈ চিহ্নিত কৰা হয়।</div>
 </section>
-<div class="foot">প্ৰাথমিক Prototype · Version 0.1 · তথ্য যাচাই অবিহনে অনুবাদ নহয়</div>
+<section id="rules" class="panel hidden">
+ <div class="card">
+  <h2>টাঈ আহোম ভাষা-নিয়ম</h2>
+  <p class="small">এই বিভাগটো অধ্যয়ন-পৃষ্ঠা ১৬–২৩ৰ নথিৰ পৰা প্ৰস্তুত কৰা হৈছে। ইয়াত ব্যাকৰণ/লিখন-নিয়মৰ সাৰাংশ দিয়া হৈছে; ই সম্পূৰ্ণ পাঠ্যপুথি বা glyph chart-ৰ বিকল্প নহয়।</p>
+  <article class="entry rule"><h3>পৃষ্ঠা ১৬–১৭ · ব্যঞ্জনৰ সৈতে স্বৰচিহ্ন</h3><p>পৃষ্ঠা ১৬-ত ka, kha আৰু ngaa-ৰ দৰে ব্যঞ্জনৰ সৈতে বিভিন্ন স্বৰচিহ্ন যোগ হ’লে উচ্চাৰণ কেনেকৈ সলনি হয় তাৰ তালিকা আছে। উদাহৰণৰ Roman ৰূপসমূহৰ ভিতৰত ka, kaa, ko, koa, ki, kee, ku, kuu, ke, key আদি আছে।</p><p>পৃষ্ঠা ১৭-ত Naa আৰু Taa-ৰে আৰম্ভ হোৱা স্বৰচিহ্নযুক্ত শব্দৰ তালিকা আছে। এই উদাহৰণসমূহক অভিধানৰ অৰ্থযুক্ত শব্দ বুলি ধৰা হোৱা নাই।</p><p class="source-label">উৎস: অধ্যয়ন-পৃষ্ঠা ১৬–১৭ · মূল glyph-ৰ সঠিক ৰূপ ছবিৰ সৈতে মিলাইহে ল’ব।</p></article>
+  <article class="entry rule"><h3>পৃষ্ঠা ১৮–১৯ · মৌলিক আৰু যৌগিক স্বৰচিহ্ন</h3><ul><li>স্বৰচিহ্নক মৌলিক (Constant) আৰু যৌগিক (Composite) — এই দুটা ভাগত আলোচনা কৰা হৈছে।</li><li>পৃষ্ঠা ১৮-ত Maina, Leba, Tang, Tang khat, Satu, Teo-kha, Khiyen, Chat আৰু Kam নাম উল্লেখ আছে।</li><li>পৃষ্ঠা ১৯-ত যৌগিক স্বৰচিহ্নৰ সংখ্যা ১৯ বুলি উল্লেখ কৰা হৈছে।</li><li>চিহ্নৰ নাম আৰু শব্দৰ উচ্চাৰণৰ নাম একে নহ’ব পাৰে বুলি উৎসত কোৱা হৈছে।</li></ul><p class="source-label">উৎস: অধ্যয়ন-পৃষ্ঠা ১৮–১৯ · glyph-ৰ ৰূপ অনুমান কৰি দেখুওৱা হোৱা নাই।</p></article>
+  <article class="entry rule"><h3>পৃষ্ঠা ২০–২১ · স্বৰৰ অৱস্থান আৰু শব্দৰ শেষ</h3><ul><li>স্বৰৰ ধ্বনি/অৱস্থানক আৰম্ভণি (Beginner), মধ্য (Middle) আৰু অন্ত্য (Ending) হিচাপে আলোচনা কৰা হৈছে।</li><li>উৎসৰ নিয়ম অনুসৰি, ব্যঞ্জনান্ত শব্দৰ শেষ আখৰত chat চিহ্ন ব্যৱহাৰ কৰা হয়।</li><li>দীৰ্ঘ স্বৰৰ পিছত ব্যঞ্জন নথকাৰ কথা উল্লেখ আছে।</li><li>উৎসই compound consonant নাই বুলি কৈছে, যদিও কিছুমান ব্যঞ্জনৰ যৌগিক উচ্চাৰণৰ উদাহৰণ আলোচনা কৰিছে।</li></ul><p class="source-label">উৎস: অধ্যয়ন-পৃষ্ঠা ২০–২১ · নিয়মসমূহ মূল পৃষ্ঠাৰ ভাষ্য অনুসৰি সাৰাংশ কৰা হৈছে।</p></article>
+  <article class="entry rule"><h3>পৃষ্ঠা ২২ · উচ্চাৰণ আৰু পুনৰুক্তি</h3><ul><li>কিছুমান শব্দৰ উচ্চাৰণ স্বৰচিহ্নৰ সাধাৰণ ধ্বনিৰ সৈতে একে নহয় বুলি উদাহৰণ দিয়া হৈছে।</li><li>দুটা ব্যঞ্জনযুক্ত শব্দ পুনৰুক্তি হ’লে শেষ আখৰত chat চিহ্ন দুবাৰ লিখাৰ নিয়ম উল্লেখ আছে।</li><li>এটা শব্দৰ শেষ আখৰ আৰু পৰৱৰ্তী শব্দৰ প্ৰথম আখৰৰ মিলনৰ ক্ষেত্ৰত বিশেষ লিখন-নিয়মৰ উদাহৰণ আছে।</li><li>ভাষাটোক monosyllabic / isolating বুলি বৰ্ণনা কৰা হৈছে।</li></ul><p class="source-label">উৎস: অধ্যয়ন-পৃষ্ঠা ২২ · উদাহৰণৰ সঠিক glyph মূল ছবিৰ পৰা পুনৰীক্ষণ কৰিব লাগিব।</p></article>
+  <article class="entry rule"><h3>পৃষ্ঠা ২৩ · স্বৰপ্ৰধান ভাষা (Tonal)</h3><p>উৎসত টাঈ ভাষাক স্বৰপ্ৰধান ভাষা বুলি বৰ্ণনা কৰা হৈছে। স্বৰৰ পাৰ্থক্যৰ ফলত অৰ্থৰ পাৰ্থক্য হ’ব পাৰে বুলি উল্লেখ আছে। পৃষ্ঠাখনত ছয়টা স্বৰৰ শ্ৰেণী আৰু এটা চিত্ৰ দিয়া হৈছে।</p><p>পুৰণি টাঈ আহোম লিখনত স্বৰচিহ্ন নাছিল বুলি লেখকে উল্লেখ কৰিছে; আন টাঈ ভাষাৰ সৈতে তুলনাৰ অংশটো উৎসৰ লেখকৰ অনুমান হিচাপেহে ল’ব লাগিব।</p><p class="source-label">উৎস: অধ্যয়ন-পৃষ্ঠা ২৩ · ছয় স্বৰৰ সঠিক ধ্বনি-ব্যাখ্যা মূল চিত্ৰৰ সৈতে পুনৰীক্ষণ সাপেক্ষ।</p></article>
+  <div class="caution"><b>গৱেষণা-সতৰ্কতা:</b> এই নিয়মসমূহ উৎস-পৃষ্ঠাৰ সাৰাংশ। য’ত মূল glyph অস্পষ্ট, তাত নতুন glyph বা উচ্চাৰণ সৃষ্টি কৰা হোৱা নাই। অভিধানৰ ১৫টা নথি আৰু এই ভাষা-নিয়মৰ উদাহৰণ পৃথককৈ ৰখা হৈছে।</div>
+ </div>
+</section>
+<div class="foot">প্ৰাথমিক Prototype · Version 0.6 · Local Backup & Restore Dictionary Engine</div>
 </main>
 <script>
+// Vocabulary transcribed from the user's source pages 14–15. Preserve source spellings/meanings.
+const TAI_AHOM_DICTIONARY = [
+ {id:1,roman:"phiow",spelling:"pha tang wa chat",meaning:"Bringle",page:14,kind:"word"},
+ {id:2,roman:"Mou",spelling:"ma khiyan chat",meaning:"You",page:14,kind:"word"},
+ {id:3,roman:"Daow",spelling:"da wa chat",meaning:"Star",page:14,kind:"word"},
+ {id:4,roman:"Heow / Maow",spelling:"ha chat",meaning:"Give",page:14,kind:"word"},
+ {id:5,roman:"muong",spelling:"ma tang tu nga chat",meaning:"Country",page:14,kind:"word"},
+ {id:6,roman:"suow",spelling:"sa tang tu wa chat",meaning:"Tiger",page:14,kind:"word"},
+ {id:7,roman:"Nai",spelling:"na kai",meaning:"Now",page:14,kind:"word"},
+ {id:8,roman:"kham",spelling:"kha kam",meaning:"Gold",page:14,kind:"word"},
+ {id:9,roman:"shai",spelling:"sha khiyen kai",meaning:"Hooke-dpole",page:14,kind:"word"},
+ {id:10,roman:"taow",spelling:"taa khiyen waa chaat",meaning:"to copy",page:15,kind:"word"},
+ {id:11,roman:"niyom",spelling:"niyaa khiyan kaam",meaning:"false",page:15,kind:"word"},
+ {id:12,roman:"nim",spelling:"naa taang kaam",meaning:"dinted",page:15,kind:"word"},
+ {id:13,roman:"huom",spelling:"ha chatu kaam",meaning:"to cover",page:15,kind:"word"},
+ {id:14,roman:"ruom",spelling:"raa taang tu chaatu kaam",meaning:"to take for certain",page:15,kind:"word"},
+ {id:15,roman:"leum",spelling:"laa chaat kaam",meaning:"to visit",page:15,kind:"word"}
+];
+const normalize = value => String(value||"").normalize("NFKC").toLocaleLowerCase().replace(/[\s\-_/]+/g," ").trim();
+const USER_WORDS_KEY = "taiAhomSmartWriter.userDictionary.v04";
+const readUserWords = () => { try { const v=JSON.parse(localStorage.getItem(USER_WORDS_KEY)||"[]"); return Array.isArray(v)?v:[]; } catch(e) { return []; } };
+let userWords = readUserWords();
+const baseCount = TAI_AHOM_DICTIONARY.length;
+const allWords = () => [...TAI_AHOM_DICTIONARY,...userWords];
 const tabs=[...document.querySelectorAll('[data-tab]')];
-tabs.forEach(b=>b.addEventListener('click',()=>{tabs.forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('hidden',p.id!==b.dataset.tab));}));
-const source=document.getElementById('source'), result=document.getElementById('result'), status=document.getElementById('status');
-document.getElementById('check').onclick=()=>{result.textContent='এই বাক্যৰ বাবে এতিয়াও প্ৰমাণিত অনুবাদ উপলব্ধ নহয়।';status.textContent='ভুল অনুবাদ এৰাবলৈ ফলাফল দেখুওৱা হোৱা নাই। পৰীক্ষিত অভিধান/ব্যাকৰণ যোগ কৰাৰ পিছত এই সুবিধা সক্ৰিয় হ'ব।';};
+tabs.forEach(b=>b.addEventListener('click',()=>{tabs.forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('hidden',p.id!==b.dataset.tab));if(b.dataset.tab==='dictionary')renderDictionary(document.getElementById('lookup').value);}));
+const lookup=document.getElementById('lookup'), results=document.getElementById('dictResults'), count=document.getElementById('dictCount');
+function renderDictionary(query=""){
+ const q=normalize(query);
+ const found=allWords().filter(item=>!q||[item.glyph,item.roman,item.spelling,item.meaning,item.assamese].some(v=>normalize(v).includes(q)));
+ results.replaceChildren();
+ count.textContent=`${found.length}টা ফলাফল · মূল উৎস-নথি ${baseCount}টা · নিজে যোগ কৰা ${userWords.length}টা`;
+ if(!found.length){const p=document.createElement('p');p.className='small';p.textContent='এই শব্দৰ তথ্য বৰ্তমানৰ অভিধানত পোৱা নগ’ল। অজ্ঞাত শব্দৰ অৰ্থ অনুমান কৰি যোগ কৰা হোৱা নাই।';results.append(p);return;}
+ found.forEach(item=>{
+  const card=document.createElement('article');card.className='entry'+(item.status==='pending'?' pending':'');
+  const h=document.createElement('h3');h.textContent=item.roman;card.append(h);
+  if(item.glyph){const glyph=document.createElement('p');glyph.textContent=`মূল Tai Ahom লিপি: ${item.glyph}`;glyph.style.fontSize='22px';card.append(glyph);}
+  const romanLine=document.createElement('p');romanLine.textContent=`Roman spelling: ${item.roman}`;card.append(romanLine);
+  if(item.meaning){const meaning=document.createElement('p');meaning.textContent=`English meaning (উৎস/নথি): ${item.meaning}`;card.append(meaning);}
+  if(item.assamese){const assamese=document.createElement('p');assamese.textContent=`অসমীয়া অৰ্থ (ব্যৱহাৰকাৰীয়ে দিয়া): ${item.assamese}`;card.append(assamese);}
+  if(item.spelling){const spelling=document.createElement('p');spelling.textContent=`Roman spelling / উচ্চাৰণ (উৎস): ${item.spelling}`;card.append(spelling);}
+  const note=document.createElement('p');note.className='source';
+  note.textContent=item.status==='pending'
+   ? `যাচাই অপেক্ষমাণ · উৎস: ${item.sourceNote||'উল্লেখ কৰা হোৱা নাই'}${item.page?` · পৃষ্ঠা ${item.page}`:''}`
+   : `উৎস: অধ্যয়ন-পৃষ্ঠা ${item.page} · মূল Tai Ahom glyph পুনৰীক্ষণ নকৰালৈকে দেখুওৱা হোৱা নাই`;
+  card.append(note);
+  if(item.status==='pending'){
+   const actions=document.createElement('div');actions.className='entry-actions';
+   const del=document.createElement('button');del.type='button';del.textContent='এই নথি মচক';del.addEventListener('click',()=>{userWords=userWords.filter(x=>x.id!==item.id);localStorage.setItem(USER_WORDS_KEY,JSON.stringify(userWords));renderDictionary(lookup.value);});
+   actions.append(del);card.append(actions);
+  }
+  results.append(card);
+ });
+}
+lookup.addEventListener('input',()=>renderDictionary(lookup.value));
+renderDictionary();
+
+const addForm=document.getElementById('addWordForm');
+addForm.addEventListener('submit',e=>{
+ e.preventDefault();
+ const roman=document.getElementById('newRoman').value.trim();
+ if(!roman){document.getElementById('addWordStatus').textContent='Roman spelling / শব্দ লিখক।';return;}
+ const duplicate=allWords().some(x=>normalize(x.roman)===normalize(roman));
+ if(duplicate){document.getElementById('addWordStatus').textContent='এই Roman spelling-ৰ এটা নথি ইতিমধ্যে আছে। নতুন নথি যোগ কৰা নহ’ল।';return;}
+ const item={
+  id:'user-'+Date.now(),glyph:document.getElementById('newGlyph').value.trim(),roman,
+  meaning:document.getElementById('newEnglish').value.trim(),
+  assamese:document.getElementById('newAssamese').value.trim(),
+  spelling:document.getElementById('newPronunciation').value.trim(),
+  page:document.getElementById('newPage').value.trim(),
+  sourceNote:document.getElementById('newSourceNote').value.trim(),
+  status:'pending'
+ };
+ userWords.push(item);
+ try{
+  localStorage.setItem(USER_WORDS_KEY,JSON.stringify(userWords));
+  addForm.reset();
+  document.getElementById('addWordStatus').textContent='নথি সংৰক্ষণ হ’ল। ই “যাচাই অপেক্ষমাণ” হিচাপে দেখুওৱা হৈছে।';
+  renderDictionary(lookup.value);
+ }catch(err){
+  userWords.pop();
+  document.getElementById('addWordStatus').textContent='Browser storage-ত সংৰক্ষণ কৰিব নোৱাৰিলে।';
+ }
+});
+document.getElementById('resetWordForm').addEventListener('click',()=>{addForm.reset();document.getElementById('addWordStatus').textContent='ফৰ্ম মচা হ’ল।';});
+document.getElementById('exportDictionary').addEventListener('click',()=>{
+ const data={title:"Tai Ahom Smart Writer Dictionary",version:"0.7",exportedAt:new Date().toISOString(),sourceEntries:TAI_AHOM_DICTIONARY,userEntries:userWords};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='tai-ahom-dictionary-backup-v0.7.json';a.click();URL.revokeObjectURL(url);
+});
+document.getElementById('downloadCSV').addEventListener('click',()=>{
+ const rows=[["Tai Ahom glyph","Roman spelling","English meaning","Assamese meaning","Pronunciation","Source page","Source note","Status"],...allWords().map(x=>[x.glyph||"",x.roman,x.meaning||"",x.assamese||"",x.spelling||"",x.page||"",x.sourceNote||"",x.status||"source"]) ];
+ const csv=rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");
+ const blob=new Blob(["\ufeff"+csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='tai-ahom-dictionary-v0.7.csv';a.click();URL.revokeObjectURL(url);
+});
+
+// Backup and restore: merge imported user entries without overwriting existing entries.
+function downloadFullBackup(){
+ const data={title:"Tai Ahom Smart Writer Dictionary Backup",version:"0.7",exportedAt:new Date().toISOString(),sourceEntries:TAI_AHOM_DICTIONARY,userEntries:userWords};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='tai-ahom-smart-writer-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ document.getElementById('backupStatus').textContent='Backup ফাইল ডাউনলোড আৰম্ভ হৈছে। ফাইলটো Google Drive বা আন নিৰাপদ ঠাইত ৰাখিবা।';
+}
+document.getElementById('backupNow').addEventListener('click',downloadFullBackup);
+document.getElementById('restoreBackup').addEventListener('click',()=>document.getElementById('backupFile').click());
+document.getElementById('backupFile').addEventListener('change',async e=>{
+ const file=e.target.files&&e.target.files[0];if(!file)return;
+ const statusEl=document.getElementById('backupStatus');
+ try{
+  const parsed=JSON.parse(await file.text());
+  const imported=Array.isArray(parsed)?parsed:(Array.isArray(parsed.userEntries)?parsed.userEntries:(Array.isArray(parsed.entries)?parsed.entries:null));
+  if(!imported)throw new Error('এই JSON ফাইলত userEntries বা entries তালিকা পোৱা নগ’ল।');
+  let added=0,skipped=0;
+  for(const raw of imported){
+   if(!raw||typeof raw!=='object'||!String(raw.roman||'').trim()){skipped++;continue;}
+   const duplicate=allWords().some(x=>normalize(x.roman)===normalize(raw.roman));
+   if(duplicate){skipped++;continue;}
+   userWords.push({id:raw.id||('restored-'+Date.now()+'-'+added),glyph:String(raw.glyph||''),roman:String(raw.roman).trim(),meaning:String(raw.meaning||''),assamese:String(raw.assamese||''),spelling:String(raw.spelling||''),page:String(raw.page||''),sourceNote:String(raw.sourceNote||''),status:raw.status||'pending'});added++;
+  }
+  localStorage.setItem(USER_WORDS_KEY,JSON.stringify(userWords));
+  renderDictionary(lookup.value);
+  statusEl.textContent=`Restore সম্পূৰ্ণ। ${added}টা নতুন নথি যোগ হ’ল; ${skipped}টা নথি বাদ পৰিল (ডুপ্লিকেট বা অসম্পূৰ্ণ)।`;
+ }catch(err){statusEl.textContent='Restore কৰিব নোৱাৰিলে: '+err.message;}
+ e.target.value='';
+});
+
+
+// Supabase Cloud Sync — authenticated per-user storage with Row Level Security.
+const CLOUD_CONFIG_KEY = "taiAhomSmartWriter.supabaseConfig.v1";
+let cloudClient = null;
+let cloudUser = null;
+const cloudStatus = document.getElementById('cloudStatus');
+function setCloudStatus(message){ cloudStatus.textContent = message; }
+function readCloudConfig(){ try{return JSON.parse(localStorage.getItem(CLOUD_CONFIG_KEY)||"{}");}catch(e){return {};} }
+function initCloudClient(){
+ const cfg=readCloudConfig();
+ document.getElementById('supabaseUrl').value=cfg.url||'';
+ document.getElementById('supabaseAnonKey').value=cfg.key||'';
+ if(!cfg.url||!cfg.key){cloudClient=null;return null;}
+ if(!window.supabase||!window.supabase.createClient){setCloudStatus('Supabase library লোড নহ’ল। ইণ্টাৰনেট সংযোগ পৰীক্ষা কৰি পৃষ্ঠা পুনৰ খোলক।');return null;}
+ try{
+  cloudClient=window.supabase.createClient(cfg.url,cfg.key);
+  cloudClient.auth.getSession().then(({data,error})=>{
+   if(error){setCloudStatus('Session পঢ়িব নোৱাৰিলে: '+error.message);return;}
+   cloudUser=data.session?.user||null;
+   setCloudStatus(cloudUser?'Cloud-ত লগ-ইন আছে: '+cloudUser.email:'Project সংৰক্ষিত। Email Login Link পঠিয়াওক।');
+  });
+  cloudClient.auth.onAuthStateChange((_event,session)=>{
+   cloudUser=session?.user||null;
+   if(cloudUser)setCloudStatus('Cloud-ত লগ-ইন আছে: '+cloudUser.email+'। এতিয়া Cloud Sync কৰিব পাৰিবা।');
+  });
+  return cloudClient;
+ }catch(e){setCloudStatus('Supabase configuration ভুল: '+e.message);cloudClient=null;return null;}
+}
+document.getElementById('saveCloudConfig').addEventListener('click',()=>{
+ const url=document.getElementById('supabaseUrl').value.trim().replace(/\/+$/,'');
+ const key=document.getElementById('supabaseAnonKey').value.trim();
+ if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)){setCloudStatus('Project URL সঠিক নহয়। https://PROJECT.supabase.co ৰূপত লিখা।');return;}
+ if(!key){setCloudStatus('Publishable key বা legacy anon public key লিখা।');return;}
+ localStorage.setItem(CLOUD_CONFIG_KEY,JSON.stringify({url,key}));
+ initCloudClient();
+ setCloudStatus('সংযোগৰ তথ্য এই Browser-ত সংৰক্ষিত হ’ল। এতিয়া Email Login Link পঠিয়াওক।');
+});
+document.getElementById('sendMagicLink').addEventListener('click',async()=>{
+ if(!cloudClient&&!initCloudClient()){setCloudStatus('আগতে Supabase Project URL আৰু public key সংৰক্ষণ কৰক।');return;}
+ const email=document.getElementById('cloudEmail').value.trim();
+ if(!email){setCloudStatus('Email address লিখক।');return;}
+ setCloudStatus('Login Link পঠিওৱা হৈছে...');
+ const {error}=await cloudClient.auth.signInWithOtp({email,options:{emailRedirectTo:location.href.split('#')[0]}});
+ setCloudStatus(error?'Login Link পঠিয়াব নোৱাৰিলে: '+error.message:'Email-লৈ Login Link পঠিওৱা হৈছে। Email খুলি link-টো টিপি এই App-লৈ উভতি আহক।');
+});
+document.getElementById('cloudSync').addEventListener('click',async()=>{
+ if(!cloudClient&&!initCloudClient()){setCloudStatus('আগতে Supabase সংযোগৰ তথ্য সংৰক্ষণ কৰক।');return;}
+ const {data:sessionData,error:sessionError}=await cloudClient.auth.getSession();
+ if(sessionError||!sessionData.session){setCloudStatus('আগতে Email Login Link-ৰ জৰিয়তে লগ-ইন কৰক।');return;}
+ const user=sessionData.session.user;
+ cloudUser=user;
+ setCloudStatus('Cloud-ৰ সৈতে Sync চলি আছে...');
+ try{
+  const rows=userWords.map(x=>({
+   user_id:user.id,entry_id:String(x.id),glyph:x.glyph||'',roman:x.roman,
+   meaning:x.meaning||'',assamese:x.assamese||'',spelling:x.spelling||'',
+   page:String(x.page||''),source_note:x.sourceNote||'',status:x.status||'pending',
+   updated_at:new Date().toISOString()
+  }));
+  if(rows.length){
+   const {error:upsertError}=await cloudClient.from('dictionary_entries').upsert(rows,{onConflict:'user_id,entry_id'});
+   if(upsertError)throw upsertError;
+  }
+  const {data,error:fetchError}=await cloudClient.from('dictionary_entries')
+   .select('entry_id,glyph,roman,meaning,assamese,spelling,page,source_note,status,updated_at')
+   .eq('user_id',user.id);
+  if(fetchError)throw fetchError;
+  let added=0,updated=0;
+  const localById=new Map(userWords.map((x,i)=>[String(x.id),i]));
+  for(const r of (data||[])){
+   const item={id:r.entry_id,glyph:r.glyph||'',roman:r.roman,meaning:r.meaning||'',assamese:r.assamese||'',spelling:r.spelling||'',page:r.page||'',sourceNote:r.source_note||'',status:r.status||'pending'};
+   const idx=localById.get(String(r.entry_id));
+   if(idx===undefined){
+    if(!allWords().some(x=>normalize(x.roman)===normalize(item.roman))){userWords.push(item);localById.set(String(item.id),userWords.length-1);added++;}
+   }else{
+    userWords[idx]=item;updated++;
+   }
+  }
+  localStorage.setItem(USER_WORDS_KEY,JSON.stringify(userWords));
+  renderDictionary(lookup.value);
+  setCloudStatus(`Cloud Sync সম্পূৰ্ণ। ${rows.length}টা local নথি Cloud-লৈ পঠিওৱা হ’ল; ${added}টা Cloud নথি নতুনকৈ আহিল; ${updated}টা মিল থকা নথি আপডেট হ’ল।`);
+ }catch(err){
+  setCloudStatus('Cloud Sync বিফল: '+(err.message||String(err))+'। Table আৰু RLS SQL ঠিককৈ Run কৰা হৈছে নে পৰীক্ষা কৰক।');
+ }
+});
+document.getElementById('cloudSignOut').addEventListener('click',async()=>{
+ if(!cloudClient&&!initCloudClient()){setCloudStatus('Cloud configuration পোৱা নগ’ল।');return;}
+ const {error}=await cloudClient.auth.signOut();
+ cloudUser=null;
+ setCloudStatus(error?'Logout বিফল: '+error.message:'Cloud-ৰ পৰা Logout কৰা হ’ল। Local অভিধান ফোনত থাকিব।');
+});
+document.getElementById('copySupabaseSql').addEventListener('click',async()=>{
+ const sql=document.getElementById('supabaseSql').textContent;
+ try{await navigator.clipboard.writeText(sql);setCloudStatus('Supabase Table আৰু RLS SQL Copy কৰা হ’ল। Supabase SQL Editor-ত paste কৰিবা।');}
+ catch(e){setCloudStatus('Copy নহ’ল। SQL-টো দীঘলকৈ টিপি Select All কৰি Copy কৰিবা।');}
+});
+initCloudClient();
+
+
+const source=document.getElementById('source'),result=document.getElementById('result'),status=document.getElementById('status');
+document.getElementById('check').onclick=()=>{const words=source.value.split(/[\s,.;!?।]+/).filter(Boolean);const hits=[];words.forEach(w=>{const q=normalize(w);const item=allWords().find(x=>normalize(x.roman)===q||normalize(x.meaning)===q||normalize(x.assamese)===q);if(item&&!hits.some(h=>h.id===item.id))hits.push(item);});result.textContent=hits.length?hits.map(x=>`${x.roman} — ${x.meaning} (পৃষ্ঠা ${x.page})`).join('\n'):'এই বাক্যৰ শব্দসমূহৰ বাবে অভিধানত নিশ্চিত মিল পোৱা নগ’ল।';status.textContent='এই সুবিধাই কেৱল অভিধানত থকা একক শব্দৰ মিল দেখুৱায়; বাক্য অনুবাদ নকৰে।';};
 document.getElementById('clear').onclick=()=>{source.value='';result.textContent='';status.textContent='';};
 document.getElementById('copy').onclick=async()=>{try{await navigator.clipboard.writeText(result.textContent);status.textContent='Copy কৰা হ’ল।';}catch(e){status.textContent='Copy কৰিব নোৱাৰিলে; ফলাফলটো নিজে Select কৰক।';}};
-const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-let recognition;
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;let recognition;
 if(SpeechRecognition){recognition=new SpeechRecognition();recognition.continuous=true;recognition.interimResults=true;recognition.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript+(e.results[i].isFinal?' ':'');document.getElementById('voiceText').value=t;};recognition.onerror=e=>document.getElementById('voiceStatus').textContent='Voice Input error: '+e.error;recognition.onend=()=>document.getElementById('voiceStatus').textContent='Voice Input বন্ধ হৈছে।';}
 document.getElementById('startVoice').onclick=()=>{if(!recognition){document.getElementById('voiceStatus').textContent='এই Browser-ত Speech Recognition সমৰ্থিত নহয়।';return;}recognition.lang=document.getElementById('speechLang').value;recognition.start();document.getElementById('voiceStatus').textContent='শুনি আছোঁ...';};
 document.getElementById('stopVoice').onclick=()=>{if(recognition)recognition.stop();};
-document.getElementById('lookup').oninput=()=>document.getElementById('dictResult').textContent='এই শব্দৰ পৰীক্ষিত অভিধান-তথ্য এতিয়াও সংযোজন কৰা হোৱা নাই।';
-if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+document.getElementById('searchVoice').onclick=()=>{lookup.value=document.getElementById('voiceText').value;document.querySelector('[data-tab="dictionary"]').click();renderDictionary(lookup.value);};
 </script>
 </body></html>
