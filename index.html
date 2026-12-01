@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#142238">
-<title>TAI AHOM SMART WRITER — v0.9.2 Integrated</title>
+<title>TAI AHOM SMART WRITER — v0.9.8 Switch Fix</title>
 <style>
 :root{--bg:#f2f5fa;--panel:#fff;--ink:#172235;--muted:#64748b;--line:#dbe3ee;--blue:#174a7e;--gold:#d9a441}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,"Noto Sans Tai Ahom","Noto Sans",sans-serif}
@@ -47,10 +47,24 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:12px}
 #featurePanels .hidden{display:none}
 @media(max-width:520px){#featurePanels .form-grid{grid-template-columns:1fr}}
 
+
+/* Emoji, GIF and Sticker additions */
+#mediaPanel .media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:7px;margin-top:12px}
+#mediaPanel .emoji-cell{min-height:48px;padding:5px;font-size:25px;position:relative}
+#mediaPanel .emoji-cell .fav{position:absolute;right:1px;top:0;border:0;background:transparent;padding:0;font-size:11px}
+#mediaPanel .media-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+#mediaPanel .media-row input{flex:1;min-width:140px}
+#mediaPanel .media-note{font-size:12px;color:var(--muted);line-height:1.5}
+#mediaPanel .sticker-preview{max-width:100%;max-height:150px;object-fit:contain;border:1px solid var(--line);border-radius:10px;padding:5px;background:#fff}
+#mediaPanel .category.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.translation-output{min-height:76px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#f8fafc;white-space:pre-wrap;overflow-wrap:anywhere;font-size:21px;line-height:1.8}
+.translation-output .unknown{color:#a34b18;background:#fff1e7;border-radius:5px;padding:1px 3px;font-size:16px}
+.translation-output .pending{color:#8a6500;font-size:12px}
+
 </style>
 </head>
 <body>
-<header><div class="wrap"><h1>TAI AHOM SMART WRITER</h1><p>Integrated Prototype · v0.9.2</p></div></header>
+<header><div class="wrap"><h1>TAI AHOM SMART WRITER</h1><p>Integrated Prototype · v0.9.8</p></div></header>
 <main class="wrap">
 <section class="panel">
 <h2>লিখাৰ ঠাই / Writing Area</h2>
@@ -79,7 +93,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:12px}
 <p class="hint">এই Module-সমূহ GitHub-ৰ আগৰ Dictionary Engine v0.7-ৰ পৰা সংযুক্ত কৰা হৈছে। মূল Keyboard Module পৃথককৈ অক্ষত ৰখা হৈছে।</p>
 <nav class="tabs" id="featureTabs">
 <button class="tab active" data-feature="dictionary">অভিধান</button>
-<button class="tab" data-feature="voice">কথা কওক</button>
+<button class="tab" data-feature="translator">অনুবাদক</button> <button class="tab" data-feature="voice">কথা কওক</button>
 <button class="tab" data-feature="rules">ভাষা-নিয়ম</button>
 </nav>
 <div id="featurePanels">
@@ -185,7 +199,20 @@ using (auth.uid() = user_id);</pre>
  </div>
  <div class="notice"><b>উৎস আৰু সীমাবদ্ধতা:</b> ১৫টা মূল নথি অধ্যয়ন-পৃষ্ঠা ১৪–১৫ৰ পৰা লোৱা হৈছে। মূল Tai Ahom glyph কিছুমান অস্পষ্ট হোৱাৰ বাবে বৰ্তমানৰ নথিত দেখুওৱা হোৱা নাই; নতুন নথিত glyph পৃথককৈ যোগ কৰিব পাৰিব। নতুনকৈ যোগ কৰা নথি পৃথককৈ চিহ্নিত কৰা হয়।</div>
 </section>
-<section id="voice" class="panel hidden"><div class="card"><h2>কথাৰ পৰা লিখন</h2><p>মাইক্ৰ'ফোনে সমৰ্থন কৰা ভাষাত কোৱা কথাখিনি প্ৰথমে লিখিত ৰূপলৈ আনিব পাৰিব। তাৰ পিছত অভিধানত শব্দ বিচাৰিব পাৰিব।</p><label for="speechLang">কথা কোৱা ভাষা</label><select id="speechLang"><option value="as-IN">অসমীয়া</option><option value="en-IN">English</option><option value="hi-IN">हिन्दी</option><option value="bn-IN">বাংলা</option></select><div class="row"><button id="startVoice">মাইক্ৰ'ফোন আৰম্ভ</button><button id="stopVoice">বন্ধ কৰক</button></div><label for="voiceText">শুনা কথাৰ লিখিত ৰূপ</label><textarea id="voiceText" placeholder="আপোনাৰ কথা ইয়াত লিখা হ'ব..."></textarea><p class="small" id="voiceStatus">Browser আৰু device-ৰ অনুমতি/সমৰ্থনৰ ওপৰত Voice Input নিৰ্ভৰ কৰে।</p><div class="row"><button id="searchVoice">এই লিখনি অভিধানত বিচাৰক</button></div></div></section>
+<section id="translator" class="panel hidden">
+ <div class="card">
+  <h2>অসমীয়া → টাঈ আহোম অনুবাদক</h2>
+  <p class="small">পৃষ্ঠা ১৪–১৫ৰ অভিধানত থকা English meaning-ৰ সহায়ত প্ৰস্তুত কৰা অসমীয়া অৰ্থ-সমতুল্যৰ সৈতে শব্দ/বাক্যাংশ মিলোৱা হ’ব। এইবোৰ উৎসত থকা অসমীয়া অনুবাদ বুলি দাবী কৰা হোৱা নাই।</p>
+  <label for="assameseInput">অসমীয়া শব্দ বা বাক্য লিখক</label>
+  <textarea id="assameseInput" rows="4" placeholder="উদাহৰণ: ইয়াত অসমীয়া লিখক..."></textarea>
+  <div class="row"><button class="primary" id="runTranslation" type="button">অনুবাদ কৰক</button><button id="clearTranslation" type="button">মচক</button></div>
+  <label for="taiOutput">টাঈ আহোম ফলাফল</label>
+  <div id="taiOutput" class="translation-output" aria-live="polite">অনুবাদৰ ফলাফল ইয়াত দেখা যাব।</div>
+  <p class="small" id="translationStatus">বৰ্তমান ১২টা স্পষ্ট English meaning-ৰ অসমীয়া অৰ্থ-সমতুল্য যোগ কৰা হৈছে। ফলাফল Roman spelling-ত দেখুওৱা হ’ব, কাৰণ এই ১৫টা শব্দৰ মূল Glyph এতিয়াও নিশ্চিত কৰা হোৱা নাই।</p>
+ </div>
+ <div class="notice"><b>সীমাবদ্ধতা:</b> এইটো বৰ্তমানৰ ১৫টা উৎস-নথিৰ ভিতৰত থকা অৰ্থৰে শব্দ/বাক্যাংশ মিলোৱা প্ৰাথমিক অনুবাদক; সম্পূৰ্ণ বাক্যৰ অনুবাদক নহয়। ‘মই’, ‘যাওঁ’ আদি শব্দৰ বাবে যাচাই কৰা সমতুল্য নথকা বাবে সেইবোৰ অনুবাদ নহ’ব। অনুমান কৰি টাঈ আহোম শব্দ বা Glyph সৃষ্টি কৰা নহ’ব।</div>
+</section>
+<section id="voice" class="panel hidden"><div class="card"><h2>কথাৰ পৰা লিখন</h2><p>Start টিপি Microphone অনুমতি দিলে App খোলা আৰু Voice mode সক্ৰিয় থকা সময়ত কথা ক’লেই লিখা হ’ব। মাজে মাজে শুনা বন্ধ হ’লে পুনৰ নিজে শুনিবলৈ চেষ্টা কৰিব; সম্পূৰ্ণ বন্ধ কৰিবলৈ Stop টিপক।</p><label for="speechLang">কথা কোৱা ভাষা</label><select id="speechLang"><option value="as-IN">অসমীয়া</option><option value="en-IN">English</option><option value="hi-IN">हिन्दी</option><option value="bn-IN">বাংলা</option></select><div class="row"><button id="startVoice">মাইক্ৰ'ফোন আৰম্ভ</button><button id="stopVoice">বন্ধ কৰক</button></div><label for="voiceText">শুনা কথাৰ লিখিত ৰূপ</label><textarea id="voiceText" placeholder="আপোনাৰ কথা ইয়াত লিখা হ'ব..."></textarea><p class="small" id="voiceStatus">Browser আৰু device-ৰ অনুমতি/সমৰ্থনৰ ওপৰত Voice Input নিৰ্ভৰ কৰে।</p><div class="row"><button id="searchVoice">এই লিখনি অভিধানত বিচাৰক</button></div></div></section>
 <section id="rules" class="panel hidden">
  <div class="card">
   <h2>টাঈ আহোম ভাষা-নিয়ম</h2>
@@ -206,9 +233,158 @@ using (auth.uid() = user_id);</pre>
 <div class="tools"><input id="customChar" placeholder="Glyph" maxlength="8" style="width:115px;font-size:22px"><input id="customName" placeholder="নাম / টোকা" style="flex:1"><button class="gold" id="addCustom">Add Key</button></div>
 <div class="grid" id="customKeys" style="margin-top:12px"></div>
 </section>
-<footer>TAI AHOM SMART WRITER · v0.9.2 Integrated · Local HTML prototype</footer>
+
+<section class="panel" id="mediaPanel">
+ <h2>Emoji · GIF · Sticker</h2>
+ <p class="hint">Emoji বাছি লিখাৰ ঠাইত যোগ কৰক। নিজৰ ছবি Sticker হিচাপে যোগ কৰিব পাৰিব। GIF বিচাৰিবলৈ অনলাইন পৃষ্ঠা খোলক অথবা GIF-ৰ image link paste কৰক।</p>
+ <div class="tabs" id="emojiCategories">
+  <button class="category active" data-category="smileys">মুখ</button>
+  <button class="category" data-category="people">মানুহ</button>
+  <button class="category" data-category="animals">জীৱ-জন্তু</button>
+  <button class="category" data-category="food">খাদ্য</button>
+  <button class="category" data-category="nature">প্ৰকৃতি</button>
+  <button class="category" data-category="travel">যাত্ৰা</button>
+  <button class="category" data-category="objects">বস্তু</button>
+  <button class="category" data-category="symbols">চিহ্ন</button>
+   <button class="category" data-category="activities">খেলাধূলা</button>
+   <button class="category" data-category="hearts">হৃদয়</button>
+   <button class="category" data-category="weather">বতৰ</button>
+   <button class="category" data-category="flags">পতাকা</button>
+   <button class="category" data-category="faces_extra">অন্য মুখ</button>
+ </div>
+ <div class="media-row">
+  <input id="emojiSearch" type="search" placeholder="Emoji বিচাৰক (যেনে heart, cat, মুখ)…">
+  <button id="showRecentEmoji" type="button">শেহতীয়া</button>
+  <button id="showFavEmoji" type="button">প্ৰিয় ★</button>
+ </div>
+ <div class="media-grid" id="emojiGrid" aria-live="polite"></div>
+ <div class="section">
+  <h3>GIF বিচাৰক / যোগ কৰক</h3>
+  <div class="media-row">
+   <input id="gifSearch" type="search" placeholder="GIF বিচাৰিবলৈ শব্দ লিখক…">
+   <button id="openGifSearch" type="button" class="primary">GIF বিচাৰক</button>
+  </div>
+  <p class="media-note">GIF বিচাৰক বুটামটোৱে Tenor-ৰ অনলাইন search খোলিব। বিচৰা GIF-ৰ image address copy কৰি তলত paste কৰক। বাহিৰৰ GIF সেৱাৰ নিজা নিয়ম/উপলব্ধতা প্ৰযোজ্য।</p>
+  <div class="media-row"><img id="gifPreview" class="sticker-preview" alt="GIF preview" hidden></div>
+  <p class="media-note" id="gifStatus" aria-live="polite">Direct GIF image link Preview কৰি যোগ কৰক, অথবা ফোনৰ GIF ফাইল বাছক।</p>
+  <div class="media-row"><input id="gifFile" type="file" accept="image/gif,.gif"><button id="insertLocalGif" type="button">ফোনৰ GIF যোগ কৰক</button></div>
+  <div class="media-row">
+   <input id="gifUrl" type="url" placeholder="https://… .gif বা GIF image link">
+   <button id="previewGifUrl" type="button">Preview</button>
+    <button id="previewGifUrl" type="button">Preview</button><button id="insertGifUrl" type="button">GIF যোগ কৰক</button>
+  </div>
+ </div>
+ <div class="section">
+  <h3>নিজৰ Sticker যোগ কৰক</h3>
+  <div class="media-row">
+   <input id="stickerFile" type="file" accept="image/*">
+   <button id="insertSticker" type="button" class="primary">Sticker লিখাত যোগ কৰক</button>
+  </div>
+  <img id="stickerPreview" class="sticker-preview" alt="Sticker preview" hidden>
+  <p class="media-note">PNG, JPG আৰু GIF ছবি বাছিব পাৰিব। GIF ফাইলৰ animation সমৰ্থিত Browser-ত চলিব। আপলোড কৰা ছবিখন লিখাৰ ঠাইত image হিচাপে যোগ হ’ব; ই Tai Ahom Unicode glyph নহয়।</p>
+ </div>
+</section>
+
+<footer>TAI AHOM SMART WRITER · v0.9.8 Switch Fix · Local HTML prototype</footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// Emoji picker: local data, recent list and favourites.
+const EMOJI_GROUPS={
+ smileys:[["😀","grinning"],["😃","smile"],["😄","happy"],["😁","grin"],["😆","laugh"],["😅","sweat smile"],["😂","joy"],["🤣","rofl"],["😊","blush"],["🙂","slight smile"],["🙃","upside down"],["😉","wink"],["😍","heart eyes"],["🥰","hearts"],["😘","kiss"],["😎","cool"],["🤔","think"],["🤗","hug"],["😭","cry"],["😡","angry"],["😱","shock"],["🥳","party"],["😴","sleep"],["🤫","quiet"],["🫡","salute"],["🙏","pray"]],
+ people:[["👋","wave"],["🤚","hand"],["🖐️","hand"],["✋","stop"],["👌","ok"],["✌️","victory"],["🤞","fingers crossed"],["🤟","love you"],["🤘","rock"],["👍","thumbs up"],["👎","thumbs down"],["👏","clap"],["🙌","raise hands"],["👐","open hands"],["🤝","handshake"],["💪","strong"],["🧑","person"],["👨","man"],["👩","woman"],["🧒","child"],["👮","police"],["🧑‍🎓","student"],["🧑‍🏫","teacher"],["🧑‍⚕️","health worker"]],
+ animals:[["🐶","dog"],["🐱","cat"],["🐭","mouse"],["🐹","hamster"],["🐰","rabbit"],["🦊","fox"],["🐻","bear"],["🐼","panda"],["🐨","koala"],["🐯","tiger"],["🦁","lion"],["🐮","cow"],["🐷","pig"],["🐸","frog"],["🐵","monkey"],["🐔","chicken"],["🐧","penguin"],["🐦","bird"],["🦅","eagle"],["🦉","owl"],["🦋","butterfly"],["🐢","turtle"],["🐍","snake"],["🐉","dragon"],["🐘","elephant"],["🦚","peacock"]],
+ food:[["🍎","apple"],["🍊","orange"],["🍌","banana"],["🍉","watermelon"],["🍇","grapes"],["🍓","strawberry"],["🥭","mango"],["🍍","pineapple"],["🥥","coconut"],["🍅","tomato"],["🥕","carrot"],["🌽","corn"],["🍞","bread"],["🧀","cheese"],["🍚","rice"],["🍜","noodles"],["🍕","pizza"],["🍔","burger"],["🍟","fries"],["🍰","cake"],["🍫","chocolate"],["☕","coffee"],["🫖","teapot"],["🥤","drink"]],
+ nature:[["🌞","sun"],["🌙","moon"],["⭐","star"],["🌟","glowing star"],["☁️","cloud"],["🌧️","rain"],["⛈️","storm"],["❄️","snow"],["🔥","fire"],["💧","water"],["🌈","rainbow"],["🌳","tree"],["🌲","evergreen"],["🌴","palm"],["🌺","flower"],["🌻","sunflower"],["🌹","rose"],["🍀","clover"],["🌿","herb"],["🌊","wave"]],
+ travel:[["🚗","car"],["🚕","taxi"],["🚌","bus"],["🚆","train"],["✈️","airplane"],["🚀","rocket"],["🚲","bicycle"],["🚢","ship"],["🏠","house"],["🏰","castle"],["🗼","tower"],["🗻","mountain"],["🏞️","park"],["🏝️","island"],["🛕","temple"],["🗺️","map"]],
+ objects:[["📱","phone"],["💻","computer"],["⌨️","keyboard"],["📷","camera"],["🎥","video"],["🎬","clapper"],["🎧","headphones"],["🎤","microphone"],["📚","books"],["📖","book"],["✏️","pencil"],["🖊️","pen"],["🔍","search"],["💡","idea"],["🔑","key"],["🎁","gift"],["🪄","magic wand"],["⚔️","crossed swords"],["🛡️","shield"],["👑","crown"],["💎","gem"]],
+ symbols:[["❤️","red heart"],["🧡","orange heart"],["💛","yellow heart"],["💚","green heart"],["💙","blue heart"],["💜","purple heart"],["🖤","black heart"],["🤍","white heart"],["💔","broken heart"],["❣️","heart exclamation"],["💯","hundred"],["✅","check"],["❌","cross"],["⚠️","warning"],["❓","question"],["❗","exclamation"],["✨","sparkles"],["🎉","party popper"],["🔔","bell"],["♻️","recycle"],["☮️","peace"],["☯️","yin yang"],["ॐ","om"],["卍","symbol"],["𑜀","Tai Ahom sample symbol"]],
+  activities:[["⚽","football"],["🏀","basketball"],["🏏","cricket"],["🎾","tennis"],["🏸","badminton"],["🥇","gold medal"],["🏆","trophy"],["🎮","video game"],["🎯","target"],["🎨","art"],["🎭","performing arts"],["🎼","music"],["🎹","piano"],["🥁","drum"],["🎸","guitar"],["🎤","microphone"],["🎬","movie"],["🧩","puzzle"]],
+  flags:[["🇮🇳","India flag"],["🇺🇸","United States flag"],["🇬🇧","United Kingdom flag"],["🇯🇵","Japan flag"],["🇧🇩","Bangladesh flag"],["🇳🇵","Nepal flag"],["🇧🇹","Bhutan flag"],["🇹🇭","Thailand flag"],["🇨🇳","China flag"],["🇫🇷","France flag"],["🇩🇪","Germany flag"],["🇦🇪","United Arab Emirates flag"]],
+  hearts:[["❤️","red heart"],["🩷","pink heart"],["🧡","orange heart"],["💛","yellow heart"],["💚","green heart"],["🩵","light blue heart"],["💙","blue heart"],["💜","purple heart"],["🤎","brown heart"],["🖤","black heart"],["🩶","grey heart"],["🤍","white heart"],["💖","sparkling heart"],["💗","growing heart"],["💓","beating heart"],["💞","revolving hearts"],["💕","two hearts"],["💘","heart with arrow"]],
+  weather:[["🌤️","sun behind cloud"],["🌥️","cloudy sun"],["🌦️","sun rain"],["🌨️","snow cloud"],["🌪️","tornado"],["🌫️","fog"],["☀️","sun"],["🌡️","thermometer"],["⚡","lightning"],["🌬️","wind"],["🌱","seedling"],["🌾","rice plant"],["🍃","leaves"],["🍂","fallen leaf"],["🌵","cactus"],["🌸","cherry blossom"]],
+  faces_extra:[["😇","angel"],["🥲","smiling tear"],["😋","yummy"],["😜","crazy"],["🤩","star struck"],["🥺","pleading"],["😤","huff"],["😮","surprised"],["😬","grimace"],["🤯","mind blown"],["🥶","cold"],["🥵","hot"],["🤒","sick"],["🤧","sneeze"],["🤠","cowboy"],["👻","ghost"],["💀","skull"],["🤖","robot"],["👽","alien"],["🎃","pumpkin"]]
+};
+const EMOJI_RECENT_KEY="taiAhomSmartWriter.emojiRecent.v1";
+const EMOJI_FAV_KEY="taiAhomSmartWriter.emojiFav.v1";
+let emojiMode="category",emojiCategory="smileys",pendingStickerData="";
+function readList(key){try{const x=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(x)?x:[];}catch(e){return [];}}
+function writeList(key,value){try{localStorage.setItem(key,JSON.stringify(value));}catch(e){}}
+function addRecentEmoji(ch){let a=readList(EMOJI_RECENT_KEY).filter(x=>x!==ch);a.unshift(ch);writeList(EMOJI_RECENT_KEY,a.slice(0,30));}
+function renderEmoji(){
+ const host=document.getElementById("emojiGrid");if(!host)return;host.innerHTML="";
+ const q=document.getElementById("emojiSearch").value.trim().toLowerCase();
+ let items=[];
+ if(emojiMode==="recent") items=readList(EMOJI_RECENT_KEY).map(ch=>[ch,"recent"]);
+ else if(emojiMode==="fav") items=readList(EMOJI_FAV_KEY).map(ch=>[ch,"favourite"]);
+ else items=EMOJI_GROUPS[emojiCategory]||[];
+ if(q) items=Object.values(EMOJI_GROUPS).flat().filter(([ch,name])=>(ch+" "+name).toLowerCase().includes(q));
+ if(!items.length){host.textContent="এই তালিকাত কোনো Emoji নাই।";return;}
+ const favs=readList(EMOJI_FAV_KEY);
+ items.forEach(([ch,name])=>{
+  const cell=document.createElement("button");cell.type="button";cell.className="emoji-cell";cell.textContent=ch;cell.title=name;
+  cell.addEventListener("click",()=>{insertText(ch);addRecentEmoji(ch);});
+  const fav=document.createElement("button");fav.type="button";fav.className="fav";fav.textContent=favs.includes(ch)?"★":"☆";fav.title="প্ৰিয় তালিকাত যোগ/আঁতৰাওক";
+  fav.addEventListener("click",ev=>{ev.stopPropagation();let a=readList(EMOJI_FAV_KEY);a=a.includes(ch)?a.filter(x=>x!==ch):[ch,...a];writeList(EMOJI_FAV_KEY,a);renderEmoji();});
+  cell.appendChild(fav);host.appendChild(cell);
+ });
+}
+document.getElementById("emojiCategories").addEventListener("click",e=>{
+ const b=e.target.closest("[data-category]");if(!b)return;
+ emojiMode="category";emojiCategory=b.dataset.category;document.querySelectorAll("#emojiCategories .category").forEach(x=>x.classList.toggle("active",x===b));renderEmoji();
+});
+document.getElementById("emojiSearch").addEventListener("input",()=>{emojiMode="category";renderEmoji();});
+document.getElementById("showRecentEmoji").addEventListener("click",()=>{emojiMode="recent";renderEmoji();});
+document.getElementById("showFavEmoji").addEventListener("click",()=>{emojiMode="fav";renderEmoji();});
+renderEmoji();
+
+// GIF search opens a public search page; GIF insertion accepts a direct image URL.
+document.getElementById("openGifSearch").addEventListener("click",()=>{
+ const q=document.getElementById("gifSearch").value.trim();
+ if(!q){alert("প্ৰথমে GIF বিচাৰিবলৈ শব্দ লিখক।");return;}
+ window.open("https://tenor.com/search/"+encodeURIComponent(q)+"-gifs","_blank","noopener");
+});
+document.getElementById("insertGifUrl").addEventListener("click",()=>{
+ const field=document.getElementById("gifUrl"),url=field.value.trim();
+ if(!/^https?:\/\/\S+$/i.test(url)){alert("সঠিক http/https GIF image link paste কৰক।");return;}
+ const img=document.createElement("img");img.src=url;img.alt="GIF";img.title="Inserted GIF";img.style.maxWidth="180px";img.style.maxHeight="180px";img.style.verticalAlign="middle";img.contentEditable="false";
+ img.onerror=()=>alert("এই লিংকটো সরাসৰি image/GIF হিচাপে খোল নাখালে। GIF-ৰ direct image link ব্যৱহাৰ কৰক।");
+ insertNodeAtCaret(img);field.value="";
+});
+
+// GIF preview and local GIF-file insertion.
+document.getElementById("previewGifUrl").addEventListener("click",()=>{
+ const url=document.getElementById("gifUrl").value.trim();
+ const status=document.getElementById("gifStatus"),preview=document.getElementById("gifPreview");
+ if(!/^https?:\/\/\S+$/i.test(url)){status.textContent="আগতে সঠিক GIF image link paste কৰক।";return;}
+ preview.hidden=false;preview.src=url;status.textContent="GIF Preview লোড কৰিবলৈ চেষ্টা কৰা হৈছে...";
+ preview.onload=()=>status.textContent="Preview দেখা গৈছে। GIF যোগ কৰিব পাৰিব।";
+ preview.onerror=()=>{preview.hidden=true;status.textContent="এই লিংকটো direct image link নহয় বা খোল নাখালে। Tenor-ত GIF খুলি direct GIF image link ব্যৱহাৰ কৰক।";};
+});
+document.getElementById("insertLocalGif").addEventListener("click",()=>{
+ const file=document.getElementById("gifFile").files?.[0],status=document.getElementById("gifStatus");
+ if(!file){status.textContent="ফোনৰ পৰা GIF ফাইল বাছনি কৰক।";return;}
+ if(file.type!=="image/gif"&&!file.name.toLowerCase().endsWith(".gif")){status.textContent="অনুগ্ৰহ কৰি .gif ফাইল বাছনি কৰক।";return;}
+ if(file.size>8*1024*1024){status.textContent="৮ MB-তকৈ সৰু GIF বাছনি কৰক।";return;}
+ const reader=new FileReader();
+ reader.onload=()=>{const img=document.createElement("img");img.src=reader.result;img.alt="Local GIF";img.title="Local GIF";img.style.maxWidth="180px";img.style.maxHeight="180px";img.style.verticalAlign="middle";img.contentEditable="false";insertNodeAtCaret(img);status.textContent="ফোনৰ GIF লিখাৰ ঠাইত যোগ কৰা হৈছে।";};
+ reader.onerror=()=>status.textContent="GIF ফাইল পঢ়িব পৰা নগ’ল।";
+ reader.readAsDataURL(file);
+});
+
+// User-uploaded sticker/GIF image is inserted locally into the writing area.
+document.getElementById("stickerFile").addEventListener("change",e=>{
+ const file=e.target.files&&e.target.files[0];if(!file)return;
+ if(!file.type.startsWith("image/")){alert("Image ফাইল বাছনি কৰক।");return;}
+ if(file.size>5*1024*1024){alert("৫ MB-তকৈ সৰু ছবি বাছনি কৰক।");e.target.value="";return;}
+ const reader=new FileReader();reader.onload=()=>{pendingStickerData=reader.result;const preview=document.getElementById("stickerPreview");preview.src=pendingStickerData;preview.hidden=false;};reader.readAsDataURL(file);
+});
+document.getElementById("insertSticker").addEventListener("click",()=>{
+ if(!pendingStickerData){alert("প্ৰথমে Sticker/Image ফাইল বাছনি কৰক।");return;}
+ const img=document.createElement("img");img.src=pendingStickerData;img.alt="User sticker";img.title="User sticker";img.style.maxWidth="180px";img.style.maxHeight="180px";img.style.verticalAlign="middle";img.contentEditable="false";insertNodeAtCaret(img);
+});
+
+</script>
 <script>
 const editor=document.getElementById('editor');
 const keyboard=document.getElementById('keyboard');
@@ -355,20 +531,20 @@ render('consonants');
 // Integrated modules: preserve original keyboard engine and add dictionary/cloud/voice.
 const TAI_AHOM_DICTIONARY = [
  {id:1,roman:"phiow",spelling:"pha tang wa chat",meaning:"Bringle",page:14,kind:"word"},
- {id:2,roman:"Mou",spelling:"ma khiyan chat",meaning:"You",page:14,kind:"word"},
- {id:3,roman:"Daow",spelling:"da wa chat",meaning:"Star",page:14,kind:"word"},
- {id:4,roman:"Heow / Maow",spelling:"ha chat",meaning:"Give",page:14,kind:"word"},
- {id:5,roman:"muong",spelling:"ma tang tu nga chat",meaning:"Country",page:14,kind:"word"},
- {id:6,roman:"suow",spelling:"sa tang tu wa chat",meaning:"Tiger",page:14,kind:"word"},
- {id:7,roman:"Nai",spelling:"na kai",meaning:"Now",page:14,kind:"word"},
- {id:8,roman:"kham",spelling:"kha kam",meaning:"Gold",page:14,kind:"word"},
+ {id:2,roman:"Mou",assamese:"তুমি; আপুনি",spelling:"ma khiyan chat",meaning:"You",page:14,kind:"word"},
+ {id:3,roman:"Daow",assamese:"তৰা; নক্ষত্ৰ",spelling:"da wa chat",meaning:"Star",page:14,kind:"word"},
+ {id:4,roman:"Heow / Maow",assamese:"দিয়া; প্ৰদান কৰা",spelling:"ha chat",meaning:"Give",page:14,kind:"word"},
+ {id:5,roman:"muong",assamese:"দেশ; ৰাজ্য",spelling:"ma tang tu nga chat",meaning:"Country",page:14,kind:"word"},
+ {id:6,roman:"suow",assamese:"বাঘ",spelling:"sa tang tu wa chat",meaning:"Tiger",page:14,kind:"word"},
+ {id:7,roman:"Nai",assamese:"এতিয়া; বৰ্তমান",spelling:"na kai",meaning:"Now",page:14,kind:"word"},
+ {id:8,roman:"kham",assamese:"সোণ",spelling:"kha kam",meaning:"Gold",page:14,kind:"word"},
  {id:9,roman:"shai",spelling:"sha khiyen kai",meaning:"Hooke-dpole",page:14,kind:"word"},
- {id:10,roman:"taow",spelling:"taa khiyen waa chaat",meaning:"to copy",page:15,kind:"word"},
- {id:11,roman:"niyom",spelling:"niyaa khiyan kaam",meaning:"false",page:15,kind:"word"},
+ {id:10,roman:"taow",assamese:"নকল কৰা; প্ৰতিলিপি কৰা",spelling:"taa khiyen waa chaat",meaning:"to copy",page:15,kind:"word"},
+ {id:11,roman:"niyom",assamese:"মিছা; অসত্য",spelling:"niyaa khiyan kaam",meaning:"false",page:15,kind:"word"},
  {id:12,roman:"nim",spelling:"naa taang kaam",meaning:"dinted",page:15,kind:"word"},
- {id:13,roman:"huom",spelling:"ha chatu kaam",meaning:"to cover",page:15,kind:"word"},
- {id:14,roman:"ruom",spelling:"raa taang tu chaatu kaam",meaning:"to take for certain",page:15,kind:"word"},
- {id:15,roman:"leum",spelling:"laa chaat kaam",meaning:"to visit",page:15,kind:"word"}
+ {id:13,roman:"huom",assamese:"ঢাকি দিয়া; আৱৰি ধৰা",spelling:"ha chatu kaam",meaning:"to cover",page:15,kind:"word"},
+ {id:14,roman:"ruom",assamese:"নিশ্চিত বুলি ধৰা; নিশ্চিত বুলি লোৱা",spelling:"raa taang tu chaatu kaam",meaning:"to take for certain",page:15,kind:"word"},
+ {id:15,roman:"leum",assamese:"ভ্ৰমণ কৰা; দেখা কৰিবলৈ যোৱা",spelling:"laa chaat kaam",meaning:"to visit",page:15,kind:"word"}
 ];
 const normalize = value => String(value||"").normalize("NFKC").toLocaleLowerCase().replace(/[\s\-_/]+/g," ").trim();
 const USER_WORDS_KEY = "taiAhomSmartWriter.userDictionary.v04";
@@ -377,16 +553,15 @@ let userWords = readUserWords();
 const baseCount = TAI_AHOM_DICTIONARY.length;
 const allWords = () => [...TAI_AHOM_DICTIONARY,...userWords];
 
+const lookup=document.getElementById('lookup'), results=document.getElementById('dictResults'), count=document.getElementById('dictCount');
 const featureTabs=[...document.querySelectorAll('[data-feature]')];
 function showFeature(name){
  featureTabs.forEach(b=>b.classList.toggle('active',b.dataset.feature===name));
  document.querySelectorAll('#featurePanels > .panel').forEach(p=>p.classList.toggle('feature-active',p.id===name));
- if(name==='dictionary')renderDictionary(document.getElementById('lookup').value);
+ if(name==='dictionary')renderDictionary(lookup.value);
 }
 featureTabs.forEach(b=>b.addEventListener('click',()=>showFeature(b.dataset.feature)));
-showFeature('dictionary');
 
-const lookup=document.getElementById('lookup'), results=document.getElementById('dictResults'), count=document.getElementById('dictCount');
 function renderDictionary(query=""){
  const q=normalize(query);
  const found=allWords().filter(item=>!q||[item.glyph,item.roman,item.spelling,item.meaning,item.assamese].some(v=>normalize(v).includes(q)));
@@ -415,6 +590,7 @@ function renderDictionary(query=""){
 }
 lookup.addEventListener('input',()=>renderDictionary(lookup.value));
 renderDictionary();
+showFeature('dictionary');
 
 const addForm=document.getElementById('addWordForm');
 addForm.addEventListener('submit',e=>{
@@ -433,16 +609,16 @@ addForm.addEventListener('submit',e=>{
 });
 document.getElementById('resetWordForm').addEventListener('click',()=>{addForm.reset();document.getElementById('addWordStatus').textContent='ফৰ্ম মচা হ’ল।';});
 document.getElementById('exportDictionary').addEventListener('click',()=>{
- const data={title:"Tai Ahom Smart Writer Dictionary",version:"0.9.2-integrated",exportedAt:new Date().toISOString(),sourceEntries:TAI_AHOM_DICTIONARY,userEntries:userWords};
- const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='tai-ahom-dictionary-backup-v0.9.2.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ const data={title:"Tai Ahom Smart Writer Dictionary",version:"0.9.3-integrated",exportedAt:new Date().toISOString(),sourceEntries:TAI_AHOM_DICTIONARY,userEntries:userWords};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='tai-ahom-dictionary-backup-v0.9.3.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
 document.getElementById('downloadCSV').addEventListener('click',()=>{
  const rows=[["Tai Ahom glyph","Roman spelling","English meaning","Assamese meaning","Pronunciation","Source page","Source note","Status"],...allWords().map(x=>[x.glyph||"",x.roman,x.meaning||"",x.assamese||"",x.spelling||"",x.page||"",x.sourceNote||"",x.status||"source"])];
  const csv=rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");
- const blob=new Blob(["\ufeff"+csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='tai-ahom-dictionary-v0.9.2.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ const blob=new Blob(["\ufeff"+csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='tai-ahom-dictionary-v0.9.3.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
 function downloadFullBackup(){
- const data={title:"Tai Ahom Smart Writer Dictionary Backup",version:"0.9.2-integrated",exportedAt:new Date().toISOString(),sourceEntries:TAI_AHOM_DICTIONARY,userEntries:userWords};
+ const data={title:"Tai Ahom Smart Writer Dictionary Backup",version:"0.9.3-integrated",exportedAt:new Date().toISOString(),sourceEntries:TAI_AHOM_DICTIONARY,userEntries:userWords};
  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='tai-ahom-smart-writer-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
  document.getElementById('backupStatus').textContent='Backup ফাইল ডাউনলোড আৰম্ভ হৈছে।';
 }
@@ -520,11 +696,122 @@ document.getElementById('copySupabaseSql').addEventListener('click',async()=>{
 });
 initCloudClient();
 
-const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;let recognition;
-if(SpeechRecognition){recognition=new SpeechRecognition();recognition.continuous=true;recognition.interimResults=true;recognition.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript+(e.results[i].isFinal?' ':'');document.getElementById('voiceText').value=t;};recognition.onerror=e=>document.getElementById('voiceStatus').textContent='Voice Input error: '+e.error;recognition.onend=()=>document.getElementById('voiceStatus').textContent='Voice Input বন্ধ হৈছে।';}
-document.getElementById('startVoice').onclick=()=>{if(!recognition){document.getElementById('voiceStatus').textContent='এই Browser-ত Speech Recognition সমৰ্থিত নহয়।';return;}recognition.lang=document.getElementById('speechLang').value;recognition.start();document.getElementById('voiceStatus').textContent='শুনি আছোঁ...';};
-document.getElementById('stopVoice').onclick=()=>{if(recognition)recognition.stop();};
-document.getElementById('searchVoice').onclick=()=>{lookup.value=document.getElementById('voiceText').value;showFeature('dictionary');renderDictionary(lookup.value);};
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+let recognition, voiceAutoListening=false, voiceRestartTimer=null, voiceFinalText='';
+const voiceText=document.getElementById('voiceText');
+const voiceStatus=document.getElementById('voiceStatus');
+function startRecognitionSafely(){
+  if(!recognition||!voiceAutoListening)return;
+  try{recognition.start();voiceStatus.textContent='শুনি আছোঁ... কথা ক’লেই লিখা হ’ব। বন্ধ কৰিবলৈ Stop টিপক।';}
+  catch(err){voiceStatus.textContent='Microphone পুনৰ আৰম্ভ কৰিব পৰা নগ’ল। Start টিপি পুনৰ চেষ্টা কৰক।';}
+}
+if(SpeechRecognition){
+  recognition=new SpeechRecognition();
+  recognition.continuous=true;
+  recognition.interimResults=true;
+  recognition.onresult=e=>{
+    let interim='';
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      const spoken=e.results[i][0].transcript;
+      if(e.results[i].isFinal)voiceFinalText+=spoken+' ';
+      else interim+=spoken;
+    }
+    voiceText.value=voiceFinalText+interim;
+  };
+  recognition.onerror=e=>{
+    voiceStatus.textContent='Voice Input error: '+e.error;
+    if(e.error==='not-allowed'||e.error==='service-not-allowed'){
+      voiceAutoListening=false;
+    }
+  };
+  recognition.onend=()=>{
+    if(voiceAutoListening){
+      voiceStatus.textContent='পুনৰ শুনিবলৈ সাজু হৈছে...';
+      clearTimeout(voiceRestartTimer);
+      voiceRestartTimer=setTimeout(startRecognitionSafely,350);
+    }else{
+      voiceStatus.textContent='Voice Input বন্ধ হৈছে।';
+    }
+  };
+}
+document.getElementById('startVoice').onclick=()=>{
+  if(!recognition){voiceStatus.textContent='এই Browser-ত Speech Recognition সমৰ্থিত নহয়।';return;}
+  voiceFinalText=voiceText.value ? voiceText.value.trim()+' ' : '';
+  recognition.lang=document.getElementById('speechLang').value;
+  voiceAutoListening=true;
+  startRecognitionSafely();
+};
+document.getElementById('stopVoice').onclick=()=>{
+  voiceAutoListening=false;
+  clearTimeout(voiceRestartTimer);
+  if(recognition)recognition.stop();
+};
+document.getElementById('searchVoice').onclick=()=>{
+  lookup.value=voiceText.value;
+  showFeature('dictionary');
+  renderDictionary(lookup.value);
+};
+
+
+
+// Assamese-to-Tai-Ahom dictionary-based translator.
+// It only uses Assamese equivalents explicitly present in dictionary records.
+const assameseInput=document.getElementById('assameseInput');
+const taiOutput=document.getElementById('taiOutput');
+const translationStatus=document.getElementById('translationStatus');
+function translateAssamese(){
+ const raw=assameseInput.value.trim();
+ taiOutput.replaceChildren();
+ if(!raw){taiOutput.textContent='প্ৰথমে অসমীয়া শব্দ বা বাক্য লিখক।';return;}
+ const entries=allWords().filter(x=>String(x.assamese||'').trim() && String(x.roman||'').trim());
+ const verified=entries.filter(x=>x.status!=='pending');
+ const tokens=raw.match(/[\p{L}\p{M}]+|[^\p{L}\p{M}]+/gu)||[];
+ const words=tokens.filter(x=>/[\p{L}\p{M}]/u.test(x));
+ const normalizeAssamese=x=>normalize(x).replace(/[।!?.,;:()[\]{}"'“”‘’]+$/u,'');
+ const variants=item=>String(item.assamese||'').split(/[;,|/৷।]+/u).map(x=>normalizeAssamese(x)).filter(Boolean);
+ const matches=verified.map(item=>({item,forms:variants(item)}))
+   .sort((a,b)=>Math.max(...b.forms.map(x=>x.split(/\s+/u).length))-Math.max(...a.forms.map(x=>x.split(/\s+/u).length)));
+ let i=0,matched=0,unknown=0;
+ while(i<tokens.length){
+  const token=tokens[i];
+  if(!/[\p{L}\p{M}]/u.test(token)){taiOutput.append(document.createTextNode(token));i++;continue;}
+  let found=null,consumed=0;
+  for(const candidate of matches){
+   for(const form of candidate.forms){
+    const parts=form.split(/\s+/u);
+    const following=[];
+    let j=i;
+    while(j<tokens.length && following.length<parts.length){
+     if(/[\p{L}\p{M}]/u.test(tokens[j])) following.push(normalizeAssamese(tokens[j]));
+     else if(/\S/u.test(tokens[j])) break;
+     j++;
+    }
+    if(following.length===parts.length && following.join(' ')===parts.join(' ')){
+     found=candidate.item;consumed=j-i;break;
+    }
+   }
+   if(found)break;
+  }
+  if(found){
+   matched++;
+   const span=document.createElement('span');
+   span.textContent=found.glyph||found.roman;
+   span.title=`${found.assamese} → ${found.roman}`;
+   taiOutput.append(span);
+   i+=consumed;
+  }else{
+   unknown++;
+   const span=document.createElement('span');span.className='unknown';
+   span.textContent='['+token+': অভিধানত নাই]';taiOutput.append(span);i++;
+  }
+ }
+ translationStatus.textContent=`মিল পোৱা শব্দ/বাক্যাংশ: ${matched}টা · অমিল শব্দ: ${unknown}টা। ফলাফল Roman spelling-ত, কিয়নো এই শব্দসমূহৰ মূল Tai Ahom Glyph এতিয়াও যাচাই কৰা হোৱা নাই।`;
+}
+document.getElementById('runTranslation').addEventListener('click',translateAssamese);
+document.getElementById('clearTranslation').addEventListener('click',()=>{
+ assameseInput.value='';taiOutput.textContent='অনুবাদৰ ফলাফল ইয়াত দেখা যাব।';
+ translationStatus.textContent='অসমীয়া অৰ্থ থকা অভিধান-নথিৰ সৈতে শব্দ মিলোৱা হ’ব।';
+});
 
 </script>
 </body></html>
