@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="as">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#142238">
+<title>TAI AHOM SMART WRITER — v0.9.2 Integrated</title>
+<style>
+:root{--bg:#f2f5fa;--panel:#fff;--ink:#172235;--muted:#64748b;--line:#dbe3ee;--blue:#174a7e;--gold:#d9a441}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,"Noto Sans Tai Ahom","Noto Sans",sans-serif}
+header{background:linear-gradient(120deg,#10243b,#1d527d);color:white;padding:20px 15px}
+.wrap{max-width:980px;margin:auto}h1{font-size:clamp(21px,4vw,29px);margin:0 0 5px}header p{margin:0;color:#d9e8f5}
+main{padding:16px 12px 42px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:16px;margin-bottom:16px;box-shadow:0 5px 18px #1422380a}
+h2{font-size:19px;margin:0 0 12px}.hint{color:var(--muted);font-size:13px;line-height:1.55}
+#editor{width:100%;min-height:145px;border:1px solid var(--line);border-radius:12px;padding:13px;background:#fff;color:var(--ink);font:26px/1.7 "Noto Sans Tai Ahom",system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;outline:none}
+#editor:empty:before{content:attr(data-placeholder);color:#94a3b8}
+#editor img.inline-number{height:1.5em;width:auto;max-width:2.5em;vertical-align:-.28em;object-fit:contain;margin:0 2px}
+.row,.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:11px;padding:10px 13px;font-weight:600;cursor:pointer}
+button.primary{background:var(--blue);color:#fff;border-color:var(--blue)}button.gold{background:#fff7e7;border-color:#efd49b}
+button:active{transform:translateY(1px)}.tab.active{background:var(--blue);color:white;border-color:var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px}
+.key{min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#fbfdff;padding:7px}
+.glyph{font:31px/1.25 "Noto Sans Tai Ahom",system-ui,sans-serif}
+.key small{font-size:11px;color:var(--muted);font-weight:500;text-align:center}
+.key img{height:39px;max-width:52px;object-fit:contain}
+.notice{background:#fff8e9;border:1px solid #f0d9a7;border-radius:12px;padding:11px;color:#674b16;font-size:13px;line-height:1.5}
+.section{margin-top:16px}.tools{display:flex;gap:8px;flex-wrap:wrap}
+input{border:1px solid var(--line);border-radius:10px;padding:10px;min-width:0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:12px}
+@media(min-width:700px){main{padding-top:24px}.panel{padding:20px}}
+
+/* Integrated Dictionary Engine v0.7 modules */
+#featurePanels .panel{display:none}
+#featurePanels .panel.feature-active{display:block}
+#featurePanels .card{background:#fffefa;border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+#featurePanels .result-list{display:grid;gap:10px;margin-top:12px}
+#featurePanels .entry{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fffefa}
+#featurePanels .entry.pending{background:#fff4d9}
+#featurePanels textarea,#featurePanels input,#featurePanels select{max-width:100%;width:100%;padding:10px;border:1px solid var(--line);border-radius:9px}
+#featurePanels .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#featurePanels .row{display:flex;gap:8px;flex-wrap:wrap}
+#featurePanels .row button{flex:1}
+#featurePanels .small,#featurePanels .hint{font-size:12px;color:var(--muted);line-height:1.5}
+#featurePanels .notice,#featurePanels .caution{background:#fff4d9;border-left:4px solid var(--gold);padding:11px;border-radius:8px;font-size:13px;line-height:1.5}
+#featurePanels .backup-status{padding:10px;border-radius:10px;background:#edf4ed;font-size:13px;line-height:1.5}
+#featurePanels .hidden{display:none}
+@media(max-width:520px){#featurePanels .form-grid{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>TAI AHOM SMART WRITER</h1><p>Integrated Prototype · v0.9.2</p></div></header>
+<main class="wrap">
+<section class="panel">
+<h2>লিখাৰ ঠাই / Writing Area</h2>
+<div id="editor" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="ইয়াত লিখক… / Type here…" spellcheck="false"></div>
+<div class="row">
+<button class="primary" id="copyKeyboard">Copy Text</button><button id="clearKeyboard">Clear</button><button id="backspace">⌫ Backspace</button><button id="space">Space</button>
+</div>
+<p class="hint">তলৰ যিকোনো Glyph বা সংখ্যাত আঙুলিৰে টিপিলে ওপৰৰ লিখাৰ ঠাইত যোগ হ’ব।</p>
+</section>
+<section class="panel">
+<h2>টাঈ আহোম কীব’ৰ্ড</h2>
+<div class="tabs" id="tabs">
+<button class="tab active" data-tab="consonants">ব্যঞ্জনবৰ্ণ</button>
+<button class="tab" data-tab="vowels">স্বৰচিহ্ন</button>
+<button class="tab" data-tab="medials">Medial / বিশেষ</button>
+<button class="tab" data-tab="numbers">সংখ্যা · Style 1</button>
+<button class="tab" data-tab="numbers2">সংখ্যা · Style 2</button>
+<button class="tab" data-tab="punct">বিৰামচিহ্ন</button>
+</div>
+<div id="keyboard"></div>
+<p class="hint" id="status">Unicode Tai Ahom block: U+11700–U+1173F.</p>
+</section>
+
+<section class="panel">
+<h2>অভিধান, Voice আৰু গৱেষণা Module</h2>
+<p class="hint">এই Module-সমূহ GitHub-ৰ আগৰ Dictionary Engine v0.7-ৰ পৰা সংযুক্ত কৰা হৈছে। মূল Keyboard Module পৃথককৈ অক্ষত ৰখা হৈছে।</p>
+<nav class="tabs" id="featureTabs">
+<button class="tab active" data-feature="dictionary">অভিধান</button>
+<button class="tab" data-feature="voice">কথা কওক</button>
+<button class="tab" data-feature="rules">ভাষা-নিয়ম</button>
+</nav>
+<div id="featurePanels">
+<section id="dictionary" class="panel hidden">
+ <div class="card">
+  <h2>টাঈ আহোম উন্নত অভিধান</h2>
+  <p class="small">Roman spelling, English meaning অথবা অসমীয়া অৰ্থৰ দ্বাৰা বিচাৰক। অসমীয়া অৰ্থ নথিভুক্ত নোহোৱা শব্দত অনুমান কৰি অৰ্থ যোগ কৰা নহয়।</p>
+  <label for="lookup">শব্দ / অৰ্থ বিচাৰক</label>
+  <input id="lookup" type="search" placeholder="Roman / English / অসমীয়া অৰ্থ লিখক..." autocomplete="off">
+  <p class="count" id="dictCount">উৎস-সমৰ্থিত ১৫টা অভিধান-নথি</p>
+  <div class="result-list" id="dictResults" aria-live="polite"></div>
+  <div class="row"><button id="exportDictionary" type="button">অভিধান JSON Export</button><button id="downloadCSV" type="button">CSV Export</button></div>
+ </div>
+ <div class="card">
+  <h3>নতুন শব্দ যোগ কৰক</h3>
+  <p class="small">আপুনি যোগ কৰা নতুন নথি প্ৰথমে “যাচাই অপেক্ষমাণ” হিচাপে সংৰক্ষিত হ’ব। মূল উৎস-পৃষ্ঠা আৰু অৰ্থ নিশ্চিত নোহোৱালৈকে ইয়াক প্ৰমাণিত অভিধানৰ অংশ বুলি ধৰা নহ’ব।</p>
+  <form id="addWordForm">
+   <div class="form-grid">
+    <div><label for="newGlyph">মূল Tai Ahom লিপি (Glyph)</label><textarea id="newGlyph" rows="2" placeholder="মূল কিতাপ/নথিৰ পৰা হুবহু Tai Ahom glyph লিখক বা paste কৰক"></textarea><p class="small">মূল লিপিৰ ৰূপ নিশ্চিত নহ’লে খালী ৰাখক। অনুমান কৰি glyph লিখিব নালাগে।</p></div>
+    <div><label for="newRoman">Roman spelling / শব্দ</label><input id="newRoman" required placeholder="ইংৰাজী A–Z আখৰেৰে টাঈ আহোম শব্দ"></div>
+    <div><label for="newEnglish">English meaning</label><input id="newEnglish" placeholder="উৎসত থকা অৰ্থ"></div>
+    <div><label for="newAssamese">অসমীয়া অৰ্থ</label><input id="newAssamese" placeholder="নিশ্চিত হ’লে লিখক"></div>
+    <div><label for="newPronunciation">উচ্চাৰণ / Roman ৰূপ</label><input id="newPronunciation" placeholder="উৎসত থকা ৰূপ"></div>
+    <div><label for="newPage">উৎস-পৃষ্ঠা</label><input id="newPage" type="number" min="1" placeholder="যেনে ২৪"></div>
+    <div><label for="newSourceNote">উৎসৰ টোকা</label><input id="newSourceNote" placeholder="গ্ৰন্থ / অধ্যায় / পৃষ্ঠা"></div>
+   </div>
+   <div class="row"><button type="submit">নথি সংৰক্ষণ কৰক</button><button id="resetWordForm" type="button">ফৰ্ম মচক</button></div>
+   <p class="small" id="addWordStatus" aria-live="polite">মূল Tai Ahom glyph আৰু Roman spelling পৃথককৈ লিখিব। নতুন শব্দ এই Browser-ৰ local storage-ত সংৰক্ষিত হ’ব। অন্য ফোনত নিজে Export/Import কৰিব লাগিব।</p>
+  </form>
+ </div>
+
+ <div class="card" id="cloudCard">
+  <h3>Cloud Database সংযোগ (Supabase)</h3>
+  <p class="small">এই সুবিধাৰ জৰিয়তে নিজৰ Supabase project-ত লগ-ইন কৰি অভিধান sync কৰিব পাৰিবা। Project URL আৰু publishable/anon key নিজৰ Supabase dashboard-ৰ পৰা ল’ব লাগিব। Service role key কেতিয়াও ইয়াত নিদিবা।</p>
+  <label for="supabaseUrl">Supabase Project URL</label>
+  <input id="supabaseUrl" type="url" placeholder="https://your-project.supabase.co" autocomplete="url">
+  <label for="supabaseAnonKey">Publishable key / anon public key</label>
+  <input id="supabaseAnonKey" type="password" placeholder="sb_publishable_... অথবা legacy anon key" autocomplete="off">
+  <div class="row">
+   <button id="saveCloudConfig" type="button">সংযোগৰ তথ্য সংৰক্ষণ</button>
+   <button id="sendMagicLink" type="button">Email Login Link পঠিয়াওক</button>
+  </div>
+  <label for="cloudEmail">নিজৰ Email</label>
+  <input id="cloudEmail" type="email" placeholder="আপোনাৰ email address" autocomplete="email">
+  <div class="row">
+   <button id="cloudSync" type="button">Cloud Sync কৰক</button>
+   <button id="cloudSignOut" type="button">Logout</button>
+  </div>
+  <p id="cloudStatus" class="backup-status" aria-live="polite">Cloud এতিয়াও সংযোগ কৰা হোৱা নাই। প্ৰথমে Supabase project আৰু table সাজু কৰিব লাগিব।</p>
+  <details>
+   <summary><b>Supabase Table তৈয়াৰ কৰাৰ SQL</b></summary>
+   <p class="small">Supabase Dashboard → SQL Editor → New query-ত তলৰ SQL paste কৰি Run কৰিবা।</p>
+   <pre id="supabaseSql" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#f4efe3;padding:12px;border-radius:10px;font-size:12px">create table if not exists public.dictionary_entries (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  entry_id text not null,
+  glyph text,
+  roman text not null,
+  meaning text,
+  assamese text,
+  spelling text,
+  page text,
+  source_note text,
+  status text default 'pending',
+  updated_at timestamptz not null default now(),
+  unique (user_id, entry_id)
+);
+
+alter table public.dictionary_entries enable row level security;
+
+create policy "Users can read their own dictionary"
+on public.dictionary_entries for select
+to authenticated
+using (auth.uid() = user_id);
+
+create policy "Users can insert their own dictionary"
+on public.dictionary_entries for insert
+to authenticated
+with check (auth.uid() = user_id);
+
+create policy "Users can update their own dictionary"
+on public.dictionary_entries for update
+to authenticated
+using (auth.uid() = user_id)
+with check (auth.uid() = user_id);
+
+create policy "Users can delete their own dictionary"
+on public.dictionary_entries for delete
+to authenticated
+using (auth.uid() = user_id);</pre>
+   <button id="copySupabaseSql" type="button">SQL Copy কৰক</button>
+  </details>
+  <div class="notice"><b>সুৰক্ষা:</b> এই সংস্কৰণে Email OTP / Magic Link Login ব্যৱহাৰ কৰে। প্ৰতিজন ব্যৱহাৰকাৰীয়ে নিজৰ user_id-ৰ নথিহে চাব/সলনি কৰিব পাৰিব। Supabase-ত RLS policy সক্ৰিয় নকৰাকৈ Cloud Sync নকৰিবা।</div>
+ </div>
+
+ <div class="card">
+  <h3>অভিধান Backup আৰু Restore</h3>
+  <p class="small">নতুন শব্দ এই Browser-ৰ local storage-ত স্বয়ংক্ৰিয়ভাৱে সংৰক্ষিত হয়। সুৰক্ষাৰ বাবে মাজে মাজে Backup ডাউনলোড কৰি Google Drive বা আন নিৰাপদ ঠাইত ৰাখিবা। ফোন/Browser সলনি কৰিলে Backup ফাইল Import কৰিব পাৰিবা।</p>
+  <div class="backup-actions"><button id="backupNow" type="button">এতিয়াই Backup ডাউনলোড</button><button id="restoreBackup" type="button">Backup Import / Restore</button></div>
+  <input id="backupFile" type="file" accept=".json,application/json" hidden>
+  <p id="backupStatus" class="backup-status" aria-live="polite">Local সংৰক্ষণ সক্ৰিয়। Cloud Sync সংযোগ কৰিবলৈ নিজৰ Supabase project-ৰ URL আৰু public key লাগিব।</p>
+  <div class="notice"><b>গুৰুত্বপূৰ্ণ:</b> এই সংস্কৰণে Cloud-ত নিজে নিজে Sync নকৰে। Cloud Database সংযোগৰ বাবে Supabase Project URL আৰু Publishable/Anon Key লাগিব। কোনো Secret বা Service Role Key ইয়াত নিদিবা।</div>
+ </div>
+ <div class="notice"><b>উৎস আৰু সীমাবদ্ধতা:</b> ১৫টা মূল নথি অধ্যয়ন-পৃষ্ঠা ১৪–১৫ৰ পৰা লোৱা হৈছে। মূল Tai Ahom glyph কিছুমান অস্পষ্ট হোৱাৰ বাবে বৰ্তমানৰ নথিত দেখুওৱা হোৱা নাই; নতুন নথিত glyph পৃথককৈ যোগ কৰিব পাৰিব। নতুনকৈ যোগ কৰা নথি পৃথককৈ চিহ্নিত কৰা হয়।</div>
+</section>
+<section id="voice" class="panel hidden"><div class="card"><h2>কথাৰ পৰা লিখন</h2><p>মাইক্ৰ'ফোনে সমৰ্থন কৰা ভাষাত কোৱা কথাখিনি প্ৰথমে লিখিত ৰূপলৈ আনিব পাৰিব। তাৰ পিছত অভিধানত শব্দ বিচাৰিব পাৰিব।</p><label for="speechLang">কথা কোৱা ভাষা</label><select id="speechLang"><option value="as-IN">অসমীয়া</option><option value="en-IN">English</option><option value="hi-IN">हिन्दी</option><option value="bn-IN">বাংলা</option></select><div class="row"><button id="startVoice">মাইক্ৰ'ফোন আৰম্ভ</button><button id="stopVoice">বন্ধ কৰক</button></div><label for="voiceText">শুনা কথাৰ লিখিত ৰূপ</label><textarea id="voiceText" placeholder="আপোনাৰ কথা ইয়াত লিখা হ'ব..."></textarea><p class="small" id="voiceStatus">Browser আৰু device-ৰ অনুমতি/সমৰ্থনৰ ওপৰত Voice Input নিৰ্ভৰ কৰে।</p><div class="row"><button id="searchVoice">এই লিখনি অভিধানত বিচাৰক</button></div></div></section>
+<section id="rules" class="panel hidden">
+ <div class="card">
+  <h2>টাঈ আহোম ভাষা-নিয়ম</h2>
+  <p class="small">এই বিভাগটো অধ্যয়ন-পৃষ্ঠা ১৬–২৩ৰ নথিৰ পৰা প্ৰস্তুত কৰা হৈছে। ইয়াত ব্যাকৰণ/লিখন-নিয়মৰ সাৰাংশ দিয়া হৈছে; ই সম্পূৰ্ণ পাঠ্যপুথি বা glyph chart-ৰ বিকল্প নহয়।</p>
+  <article class="entry rule"><h3>পৃষ্ঠা ১৬–১৭ · ব্যঞ্জনৰ সৈতে স্বৰচিহ্ন</h3><p>পৃষ্ঠা ১৬-ত ka, kha আৰু ngaa-ৰ দৰে ব্যঞ্জনৰ সৈতে বিভিন্ন স্বৰচিহ্ন যোগ হ’লে উচ্চাৰণ কেনেকৈ সলনি হয় তাৰ তালিকা আছে। উদাহৰণৰ Roman ৰূপসমূহৰ ভিতৰত ka, kaa, ko, koa, ki, kee, ku, kuu, ke, key আদি আছে।</p><p>পৃষ্ঠা ১৭-ত Naa আৰু Taa-ৰে আৰম্ভ হোৱা স্বৰচিহ্নযুক্ত শব্দৰ তালিকা আছে। এই উদাহৰণসমূহক অভিধানৰ অৰ্থযুক্ত শব্দ বুলি ধৰা হোৱা নাই।</p><p class="source-label">উৎস: অধ্যয়ন-পৃষ্ঠা ১৬–১৭ · মূল glyph-ৰ সঠিক ৰূপ ছবিৰ সৈতে মিলাইহে ল’ব।</p></article>
+  <article class="entry rule"><h3>পৃষ্ঠা ১৮–১৯ · মৌলিক আৰু যৌগিক স্বৰচিহ্ন</h3><ul><li>স্বৰচিহ্নক মৌলিক (Constant) আৰু যৌগিক (Composite) — এই দুটা ভাগত আলোচনা কৰা হৈছে।</li><li>পৃষ্ঠা ১৮-ত Maina, Leba, Tang, Tang khat, Satu, Teo-kha, Khiyen, Chat আৰু Kam নাম উল্লেখ আছে।</li><li>পৃষ্ঠা ১৯-ত যৌগিক স্বৰচিহ্নৰ সংখ্যা ১৯ বুলি উল্লেখ কৰা হৈছে।</li><li>চিহ্নৰ নাম আৰু শব্দৰ উচ্চাৰণৰ নাম একে নহ’ব পাৰে বুলি উৎসত কোৱা হৈছে।</li></ul><p class="source-label">উৎস: অধ্যয়ন-পৃষ্ঠা ১৮–১৯ · glyph-ৰ ৰূপ অনুমান কৰি দেখুওৱা হোৱা নাই।</p></article>
+  <article class="entry rule"><h3>পৃষ্ঠা ২০–২১ · স্বৰৰ অৱস্থান আৰু শব্দৰ শেষ</h3><ul><li>স্বৰৰ ধ্বনি/অৱস্থানক আৰম্ভণি (Beginner), মধ্য (Middle) আৰু অন্ত্য (Ending) হিচাপে আলোচনা কৰা হৈছে।</li><li>উৎসৰ নিয়ম অনুসৰি, ব্যঞ্জনান্ত শব্দৰ শেষ আখৰত chat চিহ্ন ব্যৱহাৰ কৰা হয়।</li><li>দীৰ্ঘ স্বৰৰ পিছত ব্যঞ্জন নথকাৰ কথা উল্লেখ আছে।</li><li>উৎসই compound consonant নাই বুলি কৈছে, যদিও কিছুমান ব্যঞ্জনৰ যৌগিক উচ্চাৰণৰ উদাহৰণ আলোচনা কৰিছে।</li></ul><p class="source-label">উৎস: অধ্যয়ন-পৃষ্ঠা ২০–২১ · নিয়মসমূহ মূল পৃষ্ঠাৰ ভাষ্য অনুসৰি সাৰাংশ কৰা হৈছে।</p></article>
+  <article class="entry rule"><h3>পৃষ্ঠা ২২ · উচ্চাৰণ আৰু পুনৰুক্তি</h3><ul><li>কিছুমান শব্দৰ উচ্চাৰণ স্বৰচিহ্নৰ সাধাৰণ ধ্বনিৰ সৈতে একে নহয় বুলি উদাহৰণ দিয়া হৈছে।</li><li>দুটা ব্যঞ্জনযুক্ত শব্দ পুনৰুক্তি হ’লে শেষ আখৰত chat চিহ্ন দুবাৰ লিখাৰ নিয়ম উল্লেখ আছে।</li><li>এটা শব্দৰ শেষ আখৰ আৰু পৰৱৰ্তী শব্দৰ প্ৰথম আখৰৰ মিলনৰ ক্ষেত্ৰত বিশেষ লিখন-নিয়মৰ উদাহৰণ আছে।</li><li>ভাষাটোক monosyllabic / isolating বুলি বৰ্ণনা কৰা হৈছে।</li></ul><p class="source-label">উৎস: অধ্যয়ন-পৃষ্ঠা ২২ · উদাহৰণৰ সঠিক glyph মূল ছবিৰ পৰা পুনৰীক্ষণ কৰিব লাগিব।</p></article>
+  <article class="entry rule"><h3>পৃষ্ঠা ২৩ · স্বৰপ্ৰধান ভাষা (Tonal)</h3><p>উৎসত টাঈ ভাষাক স্বৰপ্ৰধান ভাষা বুলি বৰ্ণনা কৰা হৈছে। স্বৰৰ পাৰ্থক্যৰ ফলত অৰ্থৰ পাৰ্থক্য হ’ব পাৰে বুলি উল্লেখ আছে। পৃষ্ঠাখনত ছয়টা স্বৰৰ শ্ৰেণী আৰু এটা চিত্ৰ দিয়া হৈছে।</p><p>পুৰণি টাঈ আহোম লিখনত স্বৰচিহ্ন নাছিল বুলি লেখকে উল্লেখ কৰিছে; আন টাঈ ভাষাৰ সৈতে তুলনাৰ অংশটো উৎসৰ লেখকৰ অনুমান হিচাপেহে ল’ব লাগিব।</p><p class="source-label">উৎস: অধ্যয়ন-পৃষ্ঠা ২৩ · ছয় স্বৰৰ সঠিক ধ্বনি-ব্যাখ্যা মূল চিত্ৰৰ সৈতে পুনৰীক্ষণ সাপেক্ষ।</p></article>
+  <div class="caution"><b>গৱেষণা-সতৰ্কতা:</b> এই নিয়মসমূহ উৎস-পৃষ্ঠাৰ সাৰাংশ। য’ত মূল glyph অস্পষ্ট, তাত নতুন glyph বা উচ্চাৰণ সৃষ্টি কৰা হোৱা নাই। অভিধানৰ ১৫টা নথি আৰু এই ভাষা-নিয়মৰ উদাহৰণ পৃথককৈ ৰখা হৈছে।</div>
+ </div>
+</section>
+</div>
+</section>
+
+<section class="panel">
+<h2>নিজৰ Glyph Key যোগ কৰক</h2>
+<div class="tools"><input id="customChar" placeholder="Glyph" maxlength="8" style="width:115px;font-size:22px"><input id="customName" placeholder="নাম / টোকা" style="flex:1"><button class="gold" id="addCustom">Add Key</button></div>
+<div class="grid" id="customKeys" style="margin-top:12px"></div>
+</section>
+<footer>TAI AHOM SMART WRITER · v0.9.2 Integrated · Local HTML prototype</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const editor=document.getElementById('editor');
+const keyboard=document.getElementById('keyboard');
+const NUMBER_IMAGES=["data:image/jpeg;base64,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","data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARCABpAE0DASIAAhEBAxEB/8QAHAAAAgIDAQEAAAAAAAAAAAAAAwQBAgUGBwAI/8QANhAAAgEDAgMGBAUDBQEAAAAAAQIDAAQREiEFBjEHEyJBUWEyQnGhIzM0gcFykbEUFVJjc/D/xAAZAQADAQEBAAAAAAAAAAAAAAAAAQMCBQT/xAAjEQACAgICAQQDAAAAAAAAAAAAAQIRAwQhMRITFCIyQVGB/9oADAMBAAIRAxEAPwDY1GFUFVwDsT51Mi47tw2xP+KJh5I9PrvRY4RNaFmBLA9W8hXKo9tnpMOjTL1NR3WuIOy7gGi6CHEQYeopqND3gjdc+HNFBYrAmuMZbAB6e5osiRo5QtuDvRVQdwSF0FTke9Sts0trLKR4z01fWigspCFVi2nORkVRnEYQ6fFqJX9+tOrbsv4bN4gMnFCaBNaMWTOSKTQWLzLpCtH1Oc/Qmj6VXZGq7KVbGoKo2zV1aLJCDXjqaKFIRtWXQrBd6YDRkahGgJO49cUNUXWVTOAM7175HZV8v5qlDoI8oaTvWhRdsAetEgkKzF+6UalAwaXzmNyfM0wo8APtSoKC98ZH0lUxknahoXUzEq+hsYz0ry6Xyr5UH5m6H2qyxxojY1Y8sUNAUEzPOS0WDjGasAwjyVwQepqcJGXKru1HjdHtwH2PUH+KyIEviVg3nUxxIWc6fPHwVDKDhkj3PWmrdk0MxDLk7CigZi1x3jePPh614OBbgBvF5Ujfz3Frwq4mtYUkk7skJ/yPkKS4BecQn4NbTcagS3u5C2qD03qhozaKykuzfMPvRtI77SW2C4FUZFfYhFYAEmj7BkI0FKQFT8Cqx1beL+K9gLbanfBBAI9KNICxGF8WPtSkioIu7wuW3GaXYcBWfAI+JfUeVGBUDUCSCmN6GhU2xDKg8Q3okbrrZR+Vo+9Ji4K5McWoNjfGf4pi3CyKcvpIxt+1A7wd0iFlwSQ2r7VEUSquJSM/9fShGXyICIt4T4Rp6eteFvGk0Y0Z05IPpRNTohLDOVxn0xRLdUlVg2xYZB9a2bAo7G8SJYm0gbtSPHOYOEcu2M15fXkaaFJ0H4m9qf4td2/DOXp+Jz5KwxlsjrgDp9M18+8tcr8V7V+b5uZOOXEsPCXfGhH6n4cL/beqQgpK2z3aerHInkyOkjdI+3jgEzgR2F2IVQZYadq6JwPjnDeY+ERX3D5g8Ui5I8OVPofeuf8AGOxLl7/ZriPgbyQXrJmFj8O3l+9c65R4txnkbmIWkqiJ1uBFcQ+QUHBI9qo4RlH4nU9lq7OJz1+0fTKQsNWNxr+1Ye+5k4Nwzjlpw6W8Rbq4kEaRh9ztWndoPagnBI7S35e03NxdASK3yqOmke/nWqchdn/MPF+brTnHmCRzh+/Hev8AEflI/aprFxbOfDQUMbnldfo7xDbyZVnXwtufrTCANnWvTpV2kURrg6W8sdaXSF2Jdyxz0JqdHLbX4ENMg8JdCF3JNF8TIPLQNjVZJkMZRV9Cc0VJEj0t0z5aOtBow/OdpdcU7NOL2kG0xtX0kfNgZNcu7Bubkks35MvwscyPJcQufT5l/vXbEkiMcgOT5kONiOmK5pxHsctLntPi5q4fetYwrIJp4I/Jh5r9fOqY2qpnQ1c8I4pY8n8Ns5w5r4fyhw4z3UirKSFihHVif4rhHFOH33NfONzJYpGLmd++7sfKSd/810ztF7O+Jc485WnE7XiCLawxLG0Y651da2/lrlfhPLFkksdsZLplAlnbz2qinGHR6tXYw6mL1Ifdmqco9k9vYXUPEeYJv9VLGv4UUnwQn2966aWKgxqqroAwPSrrMXO6hh5ChKC00ijw/Nn6bYqUpN9nJ2NrJsy8sjLSziMM7KmdJ/uTVxIFt41lGWxmhCICQ5XqAc+lE79o/Cy58gfaskDTLzmThdvzrbctSNKLydNYITO1Ze6gVLQTicxiM5Yt6URuF2TXAvZLaGS5jP4UjdQKZu7RLuwktpdWmVCr6W0bfWlQ/IWtZbW6iWeGTvUfxBhTjPJFE85k0g7HPSkuE8OtuD2sPDbTKQIuEyck/v50/eC3mshH3mgOcBv4ooPIUtL2ItIElRzjdfT3p9GSYRKX1Aj71gJOFpw/iKSJsjbOfbyrOQKpZTCdkOKYrvsvDCqylT0z96OYXF9Ip6MKGhZk7zVnDdKtFdyyS90VOD60AWZA3wr4gKjSpjRZPiAo6yfil2xpHp61V8uA+nrk0CMf3eZFUdOtFYZSQ6fEm4+lDb8uf6iiRfA/9Ip0MF3WYlm6e3rU2iw3dszSpuj7r6eho7/nr/TWPsP1N1/6UhEK0l5f9xNHqCvs3sKK8EkF/FKHzBISMe9Fs/1LUW9/Rt/950BYVA2Fx1J+1G7iMPLIrdP80JOsdDj/ADp/rQASFmMpgdULAaRTCAsuHj1MPTypC3/XS0af5adAf//Z","data:image/jpeg;base64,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","data:image/jpeg;base64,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","data:image/jpeg;base64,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","data:image/jpeg;base64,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","data:image/jpeg;base64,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","data:image/jpeg;base64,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","data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARCABpAE0DASIAAhEBAxEB/8QAHAAAAgIDAQEAAAAAAAAAAAAAAgMBBAAGCAcF/8QANhAAAgECBQIFAwEFCQAAAAAAAQIRAAMEBRIhMQZBBxMiUYEyYXEzQlJikcEIFBU0coKhsfD/xAAZAQEAAwEBAAAAAAAAAAAAAAAAAQIDBAX/xAAhEQEAAgICAQUBAAAAAAAAAAAAAQIDERIhBAUiMUFxUf/aAAwDAQACEQMRAD8A6ka+gYMGEDYxQpN8nV76hVdlGuSwAPEc09VcWwLclp2muN3JVlYv5nBO9BdtGNAGoe3tTFT1evljUkarx+1D8ArpbtnQZMb0TEPZJHOmoeBqYiPvQFFW36Rq1bTQgsakMadcjj2o9VwxAgRxRnSFYlfTECoR9JkCQRxROhC2XaRxAmql6zqukpcgTxV0v6hoSFI3oCssRHFDRQQMfTwKs2mRioLeqarEuLx2nem3gVVLlvUJ9qIOclHC3YIJmW7VpHUHid03kWbXMuxONDYpU8zyrf7tWPETPcbkPQl/MMKfWHClm4UHYH4O/wA1rWReFGQ5nhred5/abF43EqtybrQUBElBWmOI+bO/xcGLjzzz02Lo/wAR+meuGxeAyvFzjMNBuYa79ensw/hrbCALY18/+muZPFPw+xnhn1Fg+v8AofHXcHYF+3auWi0FC0gwe6kbV0lhbzYnLbF68ALj2lcwIEkT/WovER3C/m4MVYrkxT7ZV+ocbjsvyC7icuwZxt9dMWB333P8qt4S61/CLd8hkLKGKtyJHFPAYnS7RttWC3dS4Qu/vWe3n/ogZQtERUXBGk6GMjkUwWi4ZvtFN1KLKAjcCKbFUOhkFoEbUu05WE1ctSbyq6gRvR20MBfepVfI60wDZv0licA2GGKt3VNu4g5Cnafgwa0PIPFvLcj6dXKOqlu4TGZY4wtx3WQ4UQGHxFelZxmuFyXKHxuMuBETmOa8wzroWz1xmi55l82rF20Uay/DPwG/kBWuOYnqz1/T4x5KTTP8NXzvO838Zuo06eyNWXJkurdu3mTchTI/5rojCYM4XKsPYZwXt2ltbCDsIrmzpzrY+EXiCMgznIDhMHiGRMW68wTCXU/hnY/ea6PxDpiSuJFyVWHU/mmbXWlvU8cYopWkew4PbRipJ4BE1D3WGIIYsJ7igLnW3dohaFiWguNUbR7Vg8hatMoIkllPc0LFbbEXPikgFASLk2/am6tQ1ERNAgrrYLEAcCnLbZQGL/T2rEVBfg3JJXaptWtyQ21TtGmvdY4rDYfKcNfxSA2hdhwe/wBjX1MqvZfi8psX8sNl7Hvb4HuPgyPiizjKcHneSYjLMaupLyxqH1KeZH3HNaZ4bdDZt0ViM0wuLzRsZgMRd821r4Q/vfkjn7zV91mO3XThbDxmdS0v+0Nd6fzTpzDYK2yXM8sYlLljy/r0ftLXs+Ctn/A8LbIBiykAfs+kV5zkfg+jeJGM6nzrEHFk3y+Ht3OEHYCvWTatonlxGnYCpvMTEaX8rJW2KtKzuVXTrtQpmOTRBNKEovqiiZSqvKz6aZZj+7qQu5G9ZOKSH0zqIgBd6BSAIKz96e6KEJ00IOw0j8j2oK2hmeQ25ptkMhAcSW2moBlra+x/pTAJMj5oMV+Qw34qRqCFUWQaYloFwzNC1Nxe1rdRT7RrtNp/LH07g0LljJOwJ3rGuBLRY9qHzhcWBQ1/DlPqAYztxQaG4AiOakqCN+1YmqTvMdqJC2lSD3NJdGJle/NWXh0DTBHalnVtBmgrW0ACSIgmnYe2FuCFmoRUVgbjbk1b860jBUEx3oFFHa5NtY9x700gqIUz7ml+dNwz8UvzdN06u/FATrImdP8AWotBVBBEVJuPv6ZBFQZFxTHagMwGEVKBRue+1BLfUKNAbjiVU/mgJgoUgdqgKCJo2VxGkAR7UCs0TPNB85FYqtqSWUSCaO2CxJZqlf1vmstfrf7jQGCwiTNTenyvSsk81ifV8n/ul3P1loJdwMOLgGwNPV9QUtMRInikv/lT+alv0F/00FhGUkByAp7isLaEVNUgE7/NJT9EfinD9IfmgYW1kHTMUsDcxtWJ9I/NYfqP5oP/2Q==","data:image/jpeg;base64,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"];
+const DATA={
+consonants:[
+[0x11700,'Kaa'],[0x11701,'Khaa'],[0x11702,'Ngaa'],[0x11703,'Naa'],[0x11704,'Taa'],[0x11705,'Paa'],
+[0x11706,'Phaa'],[0x11707,'Baa'],[0x11708,'Maa'],[0x11709,'Jaa'],[0x1170A,'Chaa'],[0x1170B,'Thaa'],
+[0x1170C,'Raa'],[0x1170D,'Laa'],[0x1170E,'Shaa'],[0x1170F,'Nyiyaa'],[0x11710,'Haa'],[0x11711,'Aaa'],
+[0x11712,'Daa'],[0x11713,'Dhaa'],[0x11714,'Gaa'],[0x11715,'Ghaa'],[0x11716,'Bhaa'],[0x11717,'Jhaa'],
+[0x11718,'Naa (variant)'],[0x11719,'Taa (variant)'],[0x1171A,'Ba (variant)']
+],
+vowels:[[0x11720,'A'],[0x11721,'AA'],[0x11722,'I'],[0x11723,'II'],[0x11724,'U'],[0x11725,'UU'],[0x11726,'E'],[0x11727,'AW'],[0x11728,'O'],[0x11729,'AI'],[0x1172A,'AM'],[0x1172B,'Killer']],
+medials:[[0x1171D,'Medial LA'],[0x1171E,'Medial RA'],[0x1171F,'Medial ligating RA']],
+numbers:[[0x11730,'0'],[0x11731,'1'],[0x11732,'2'],[0x11733,'3'],[0x11734,'4'],[0x11735,'5'],[0x11736,'6'],[0x11737,'7'],[0x11738,'8'],[0x11739,'9'],[0x1173A,'10'],[0x1173B,'20']],
+punct:[[0x1173C,'Section mark'],[0x1173D,'Section mark'],[0x1173E,'Rulai'],[0x1173F,'Symbol']]
+};
+function insertNodeAtCaret(node){
+ editor.focus();
+ const sel=window.getSelection();
+ let range;
+ if(sel&&sel.rangeCount&&editor.contains(sel.getRangeAt(0).commonAncestorContainer)) range=sel.getRangeAt(0);
+ else {range=document.createRange();range.selectNodeContents(editor);range.collapse(false);}
+ range.deleteContents();range.insertNode(node);range.setStartAfter(node);range.collapse(true);
+ sel.removeAllRanges();sel.addRange(range);
+}
+function insertText(text){insertNodeAtCaret(document.createTextNode(text));}
+function insertNumberImage(src,label){
+ const img=document.createElement('img');img.src=src;img.alt='Handwritten number '+label;img.title='Handwritten number '+label;img.className='inline-number';img.contentEditable='false';insertNodeAtCaret(img);
+}
+
+const DIGIT_STORE='taiAhomSmartWriter.numberStyle2.v1';
+let chosenPhoto=null;
+function getDigitImages(){try{const a=JSON.parse(localStorage.getItem(DIGIT_STORE)||'{}');return NUMBER_IMAGES.map((v,i)=>a[String(i)]||v);}catch(e){return NUMBER_IMAGES;}}
+function setupNumberEditor(){
+ const file=document.getElementById('digitPhoto'),canvas=document.getElementById('cropPreview'),ctx=canvas.getContext('2d');
+ const sliders=['cropX','cropY','cropW','cropH'].map(id=>document.getElementById(id));
+ let img=new Image();let hasNew=false;
+ function draw(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  if(!img.src){ctx.fillStyle='#64748b';ctx.fillText('ফটো বাছনি কৰক',12,25);return;}
+  const x=Number(sliders[0].value)/100*img.width,y=Number(sliders[1].value)/100*img.height;
+  const w=Number(sliders[2].value)/100*img.width,h=Number(sliders[3].value)/100*img.height;
+  const scale=Math.min(canvas.width/w,canvas.height/h);
+  const dw=w*scale,dh=h*scale;
+  ctx.drawImage(img,x,y,w,h,(canvas.width-dw)/2,(canvas.height-dh)/2,dw,dh);
+ }
+ file.addEventListener('change',()=>{
+  const f=file.files&&file.files[0];if(!f)return;
+  const reader=new FileReader();reader.onload=()=>{img=new Image();img.onload=()=>{hasNew=true;sliders[0].value=0;sliders[1].value=0;sliders[2].value=100;sliders[3].value=100;draw();};img.src=reader.result;};reader.readAsDataURL(f);
+ });
+ sliders.forEach(x=>x.addEventListener('input',draw));
+ document.getElementById('saveDigit').addEventListener('click',()=>{
+  if(!hasNew||!img.src){alert('প্ৰথমে নতুন ফটো বাছনি কৰক।');return;}
+  const x=Number(sliders[0].value)/100*img.width,y=Number(sliders[1].value)/100*img.height;
+  const w=Number(sliders[2].value)/100*img.width,h=Number(sliders[3].value)/100*img.height;
+  const c=document.createElement('canvas');c.width=300;c.height=180;
+  c.getContext('2d').drawImage(img,x,y,w,h,0,0,300,180);
+  const digit=document.getElementById('editDigit').value;
+  try{const all=JSON.parse(localStorage.getItem(DIGIT_STORE)||'{}');all[String(Number(digit))]=c.toDataURL('image/png');localStorage.setItem(DIGIT_STORE,JSON.stringify(all));alert('সংখ্যা '+digit+' সংৰক্ষণ হ’ল।');render('numbers2');}
+  catch(e){alert('ফটো Save নহ’ল। ছবিখন সৰু কৰি পুনৰ চেষ্টা কৰক।');}
+ });
+ document.getElementById('resetDigits').addEventListener('click',()=>{
+  if(confirm('Style 2-ৰ সকলো ব্যক্তিগত সংশোধন আঁতৰাই মূল ফটো ঘূৰাই আনিবনে?')){localStorage.removeItem(DIGIT_STORE);render('numbers2');}
+ });
+}
+function render(tab){
+ keyboard.innerHTML='';
+ if(tab==='numbers2'){
+  const note=document.createElement('p');note.className='hint';note.textContent='দ্বিতীয় Style — আপোনাৰ ফটোৰ হাতে লিখা সংখ্যাৰ চিহ্ন। টিপিলে চিহ্নটো লিখাৰ ঠাইত ছবি হিচাপে যোগ হ’ব।';keyboard.appendChild(note);
+  const grid=document.createElement('div');grid.className='grid';
+  getDigitImages().forEach((src,i)=>{const digit=i===9?'0':String(i+1);const btn=document.createElement('button');btn.type='button';btn.className='key';const img=document.createElement('img');img.src=src;img.alt='হাতে লিখা সংখ্যা '+digit;const small=document.createElement('small');small.textContent=digit;btn.append(img,small);btn.addEventListener('click',()=>insertNumberImage(src,digit));grid.appendChild(btn);});
+  keyboard.appendChild(grid);
+  const editorBox=document.createElement('div');editorBox.className='notice';editorBox.style.marginTop='14px';
+  editorBox.innerHTML='<strong>Style 2 নিজে সংশোধন কৰক</strong><p>সংখ্যা বাছি নতুন ফটো আপলোড কৰক। Crop-ৰ মান সলনি কৰি Preview চাই Save কৰক।</p><div class="tools"><select id="editDigit" style="padding:10px;border:1px solid #dbe3ee;border-radius:9px"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option></select><input id="digitPhoto" type="file" accept="image/*" style="max-width:100%"></div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px"><label>X <input id="cropX" type="range" min="0" max="80" value="0"></label><label>Y <input id="cropY" type="range" min="0" max="80" value="0"></label><label>Width <input id="cropW" type="range" min="20" max="100" value="100"></label><label>Height <input id="cropH" type="range" min="20" max="100" value="100"></label></div><canvas id="cropPreview" width="300" height="150" style="display:block;width:100%;max-height:180px;object-fit:contain;background:#fff;border:1px solid #dbe3ee;border-radius:10px;margin-top:10px"></canvas><div class="row"><button type="button" id="saveDigit" class="primary">Save এই সংখ্যা</button><button type="button" id="resetDigits">Reset Style 2</button></div><p class="hint">আপোনাৰ সংশোধন এই Browser-ত Save থাকিব। Reset কৰিলে Style 2-ৰ মূল ফটো ঘূৰি আহিব।</p>';
+  keyboard.appendChild(editorBox);
+  setupNumberEditor();
+  return;
+ }
+ const grid=document.createElement('div');grid.className='grid';
+ (DATA[tab]||[]).forEach(([cp,label])=>{
+  const ch=String.fromCodePoint(cp),btn=document.createElement('button');btn.type='button';btn.className='key';
+  const glyph=document.createElement('span');glyph.className='glyph';glyph.textContent=ch;
+  const small=document.createElement('small');small.textContent=label;
+  btn.append(glyph,small);btn.title='U+'+cp.toString(16).toUpperCase();btn.addEventListener('click',()=>insertText(ch));grid.appendChild(btn);
+ });
+ keyboard.appendChild(grid);
+ if(tab==='numbers'){const note=document.createElement('p');note.className='hint';note.textContent='টাঈ আহোম Unicode সংখ্যা ০–৯ আৰু পৃথক ১০/২০ চিহ্ন। একাধিক অংক ক্ৰমে টিপি সংখ্যা লিখক।';keyboard.appendChild(note);}
+}
+document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));render(b.dataset.tab);});
+document.getElementById('copyKeyboard').addEventListener('click',async()=>{
+ try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([editor.innerHTML],{type:'text/html'}),'text/plain':new Blob([editor.innerText],{type:'text/plain'})})]);alert('Text copied');}
+ catch(e){const range=document.createRange();range.selectNodeContents(editor);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);document.execCommand('copy');alert('Copy attempted');}
+});
+document.getElementById('clearKeyboard').addEventListener('click',()=>{editor.innerHTML='';editor.focus();});
+document.getElementById('backspace').addEventListener('click',()=>{
+ editor.focus();const sel=window.getSelection();if(!sel||!sel.rangeCount)return;const r=sel.getRangeAt(0);
+ if(!r.collapsed){r.deleteContents();return;}
+ if(r.startContainer.nodeType===Node.TEXT_NODE&&r.startOffset>0){r.setStart(r.startContainer,r.startOffset-1);r.deleteContents();}
+ else if(r.startContainer.nodeType===Node.ELEMENT_NODE&&r.startOffset>0){r.setStart(r.startContainer,r.startOffset-1);r.deleteContents();}
+});
+document.getElementById('space').addEventListener('click',()=>insertText(' '));
+const CUSTOM_STORAGE_KEY='taiAhomSmartWriter.customGlyphs.v1';
+function readCustomGlyphs(){
+ try{const value=JSON.parse(localStorage.getItem(CUSTOM_STORAGE_KEY)||'[]');return Array.isArray(value)?value.filter(x=>x&&typeof x.char==='string'&&typeof x.name==='string'):[];}
+ catch(e){return [];}
+}
+function saveCustomGlyphs(items){
+ try{localStorage.setItem(CUSTOM_STORAGE_KEY,JSON.stringify(items));return true;}
+ catch(e){alert('এই Browser-ত সংৰক্ষণ কৰিব পৰা নগ’ল। Browser storage পূৰ্ণ বা বন্ধ থাকিব পাৰে।');return false;}
+}
+function renderCustomGlyphs(){
+ const host=document.getElementById('customKeys');host.innerHTML='';
+ readCustomGlyphs().forEach((item,index)=>{
+  const wrap=document.createElement('div');wrap.style.position='relative';
+  const btn=document.createElement('button');btn.type='button';btn.className='key';btn.style.width='100%';
+  const glyph=document.createElement('span');glyph.className='glyph';glyph.textContent=item.char;
+  const small=document.createElement('small');small.textContent=item.name;
+  btn.append(glyph,small);btn.addEventListener('click',()=>insertText(item.char));
+  const del=document.createElement('button');del.type='button';del.textContent='×';del.title='এই Key আঁতৰাওক';del.setAttribute('aria-label','এই Key আঁতৰাওক');
+  del.style.cssText='position:absolute;right:2px;top:2px;padding:2px 7px;border-radius:20px;color:#9b2635;background:#fff';
+  del.addEventListener('click',()=>{
+   const items=readCustomGlyphs();items.splice(index,1);
+   if(saveCustomGlyphs(items))renderCustomGlyphs();
+  });
+  wrap.append(btn,del);host.appendChild(wrap);
+ });
+}
+document.getElementById('addCustom').addEventListener('click',()=>{
+ const ch=document.getElementById('customChar').value.trim();
+ const name=document.getElementById('customName').value.trim()||'Custom glyph';
+ if(!ch){alert('এটা Glyph লিখক');return;}
+ const items=readCustomGlyphs();items.push({char:ch,name});
+ if(saveCustomGlyphs(items)){
+  renderCustomGlyphs();
+  document.getElementById('customChar').value='';
+  document.getElementById('customName').value='';
+  alert('নতুন Glyph সংৰক্ষণ কৰা হ’ল। পিছত পৃষ্ঠাটো খুলিলেও থাকিব।');
+ }
+});
+renderCustomGlyphs();
+render('consonants');
+
+// Integrated modules: preserve original keyboard engine and add dictionary/cloud/voice.
+const TAI_AHOM_DICTIONARY = [
+ {id:1,roman:"phiow",spelling:"pha tang wa chat",meaning:"Bringle",page:14,kind:"word"},
+ {id:2,roman:"Mou",spelling:"ma khiyan chat",meaning:"You",page:14,kind:"word"},
+ {id:3,roman:"Daow",spelling:"da wa chat",meaning:"Star",page:14,kind:"word"},
+ {id:4,roman:"Heow / Maow",spelling:"ha chat",meaning:"Give",page:14,kind:"word"},
+ {id:5,roman:"muong",spelling:"ma tang tu nga chat",meaning:"Country",page:14,kind:"word"},
+ {id:6,roman:"suow",spelling:"sa tang tu wa chat",meaning:"Tiger",page:14,kind:"word"},
+ {id:7,roman:"Nai",spelling:"na kai",meaning:"Now",page:14,kind:"word"},
+ {id:8,roman:"kham",spelling:"kha kam",meaning:"Gold",page:14,kind:"word"},
+ {id:9,roman:"shai",spelling:"sha khiyen kai",meaning:"Hooke-dpole",page:14,kind:"word"},
+ {id:10,roman:"taow",spelling:"taa khiyen waa chaat",meaning:"to copy",page:15,kind:"word"},
+ {id:11,roman:"niyom",spelling:"niyaa khiyan kaam",meaning:"false",page:15,kind:"word"},
+ {id:12,roman:"nim",spelling:"naa taang kaam",meaning:"dinted",page:15,kind:"word"},
+ {id:13,roman:"huom",spelling:"ha chatu kaam",meaning:"to cover",page:15,kind:"word"},
+ {id:14,roman:"ruom",spelling:"raa taang tu chaatu kaam",meaning:"to take for certain",page:15,kind:"word"},
+ {id:15,roman:"leum",spelling:"laa chaat kaam",meaning:"to visit",page:15,kind:"word"}
+];
+const normalize = value => String(value||"").normalize("NFKC").toLocaleLowerCase().replace(/[\s\-_/]+/g," ").trim();
+const USER_WORDS_KEY = "taiAhomSmartWriter.userDictionary.v04";
+const readUserWords = () => { try { const v=JSON.parse(localStorage.getItem(USER_WORDS_KEY)||"[]"); return Array.isArray(v)?v:[]; } catch(e) { return []; } };
+let userWords = readUserWords();
+const baseCount = TAI_AHOM_DICTIONARY.length;
+const allWords = () => [...TAI_AHOM_DICTIONARY,...userWords];
+
+const featureTabs=[...document.querySelectorAll('[data-feature]')];
+function showFeature(name){
+ featureTabs.forEach(b=>b.classList.toggle('active',b.dataset.feature===name));
+ document.querySelectorAll('#featurePanels > .panel').forEach(p=>p.classList.toggle('feature-active',p.id===name));
+ if(name==='dictionary')renderDictionary(document.getElementById('lookup').value);
+}
+featureTabs.forEach(b=>b.addEventListener('click',()=>showFeature(b.dataset.feature)));
+showFeature('dictionary');
+
+const lookup=document.getElementById('lookup'), results=document.getElementById('dictResults'), count=document.getElementById('dictCount');
+function renderDictionary(query=""){
+ const q=normalize(query);
+ const found=allWords().filter(item=>!q||[item.glyph,item.roman,item.spelling,item.meaning,item.assamese].some(v=>normalize(v).includes(q)));
+ results.replaceChildren();
+ count.textContent=`${found.length}টা ফলাফল · মূল উৎস-নথি ${baseCount}টা · নিজে যোগ কৰা ${userWords.length}টা`;
+ if(!found.length){const p=document.createElement('p');p.className='small';p.textContent='এই শব্দৰ তথ্য বৰ্তমানৰ অভিধানত পোৱা নগ’ল। অজ্ঞাত শব্দৰ অৰ্থ অনুমান কৰি যোগ কৰা হোৱা নাই।';results.append(p);return;}
+ found.forEach(item=>{
+  const card=document.createElement('article');card.className='entry'+(item.status==='pending'?' pending':'');
+  const h=document.createElement('h3');h.textContent=item.roman;card.append(h);
+  if(item.glyph){const glyph=document.createElement('p');glyph.textContent=`মূল Tai Ahom লিপি: ${item.glyph}`;glyph.style.fontSize='22px';card.append(glyph);}
+  const romanLine=document.createElement('p');romanLine.textContent=`Roman spelling: ${item.roman}`;card.append(romanLine);
+  if(item.meaning){const meaning=document.createElement('p');meaning.textContent=`English meaning (উৎস/নথি): ${item.meaning}`;card.append(meaning);}
+  if(item.assamese){const assamese=document.createElement('p');assamese.textContent=`অসমীয়া অৰ্থ (ব্যৱহাৰকাৰীয়ে দিয়া): ${item.assamese}`;card.append(assamese);}
+  if(item.spelling){const spelling=document.createElement('p');spelling.textContent=`Roman spelling / উচ্চাৰণ (উৎস): ${item.spelling}`;card.append(spelling);}
+  const note=document.createElement('p');note.className='source';
+  note.textContent=item.status==='pending'?`যাচাই অপেক্ষমাণ · উৎস: ${item.sourceNote||'উল্লেখ কৰা হোৱা নাই'}${item.page?` · পৃষ্ঠা ${item.page}`:''}`:`উৎস: অধ্যয়ন-পৃষ্ঠা ${item.page} · মূল Tai Ahom glyph পুনৰীক্ষণ নকৰালৈকে দেখুওৱা হোৱা নাই`;
+  card.append(note);
+  if(item.status==='pending'){
+   const actions=document.createElement('div');actions.className='entry-actions';
+   const del=document.createElement('button');del.type='button';del.textContent='এই নথি মচক';
+   del.addEventListener('click',()=>{userWords=userWords.filter(x=>x.id!==item.id);localStorage.setItem(USER_WORDS_KEY,JSON.stringify(userWords));renderDictionary(lookup.value);});
+   actions.append(del);card.append(actions);
+  }
+  results.append(card);
+ });
+}
+lookup.addEventListener('input',()=>renderDictionary(lookup.value));
+renderDictionary();
+
+const addForm=document.getElementById('addWordForm');
+addForm.addEventListener('submit',e=>{
+ e.preventDefault();
+ const roman=document.getElementById('newRoman').value.trim();
+ if(!roman){document.getElementById('addWordStatus').textContent='Roman spelling / শব্দ লিখক।';return;}
+ const duplicate=allWords().some(x=>normalize(x.roman)===normalize(roman));
+ if(duplicate){document.getElementById('addWordStatus').textContent='এই Roman spelling-ৰ এটা নথি ইতিমধ্যে আছে। নতুন নথি যোগ কৰা নহ’ল।';return;}
+ const item={id:'user-'+Date.now(),glyph:document.getElementById('newGlyph').value.trim(),roman,
+ meaning:document.getElementById('newEnglish').value.trim(),assamese:document.getElementById('newAssamese').value.trim(),
+ spelling:document.getElementById('newPronunciation').value.trim(),page:document.getElementById('newPage').value.trim(),
+ sourceNote:document.getElementById('newSourceNote').value.trim(),status:'pending'};
+ userWords.push(item);
+ try{localStorage.setItem(USER_WORDS_KEY,JSON.stringify(userWords));addForm.reset();document.getElementById('addWordStatus').textContent='নথি সংৰক্ষণ হ’ল। ই “যাচাই অপেক্ষমাণ” হিচাপে দেখুওৱা হৈছে।';renderDictionary(lookup.value);}
+ catch(err){userWords.pop();document.getElementById('addWordStatus').textContent='Browser storage-ত সংৰক্ষণ কৰিব নোৱাৰিলে।';}
+});
+document.getElementById('resetWordForm').addEventListener('click',()=>{addForm.reset();document.getElementById('addWordStatus').textContent='ফৰ্ম মচা হ’ল।';});
+document.getElementById('exportDictionary').addEventListener('click',()=>{
+ const data={title:"Tai Ahom Smart Writer Dictionary",version:"0.9.2-integrated",exportedAt:new Date().toISOString(),sourceEntries:TAI_AHOM_DICTIONARY,userEntries:userWords};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='tai-ahom-dictionary-backup-v0.9.2.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+document.getElementById('downloadCSV').addEventListener('click',()=>{
+ const rows=[["Tai Ahom glyph","Roman spelling","English meaning","Assamese meaning","Pronunciation","Source page","Source note","Status"],...allWords().map(x=>[x.glyph||"",x.roman,x.meaning||"",x.assamese||"",x.spelling||"",x.page||"",x.sourceNote||"",x.status||"source"])];
+ const csv=rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");
+ const blob=new Blob(["\ufeff"+csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='tai-ahom-dictionary-v0.9.2.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+function downloadFullBackup(){
+ const data={title:"Tai Ahom Smart Writer Dictionary Backup",version:"0.9.2-integrated",exportedAt:new Date().toISOString(),sourceEntries:TAI_AHOM_DICTIONARY,userEntries:userWords};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='tai-ahom-smart-writer-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ document.getElementById('backupStatus').textContent='Backup ফাইল ডাউনলোড আৰম্ভ হৈছে।';
+}
+document.getElementById('backupNow').addEventListener('click',downloadFullBackup);
+document.getElementById('restoreBackup').addEventListener('click',()=>document.getElementById('backupFile').click());
+document.getElementById('backupFile').addEventListener('change',async e=>{
+ const file=e.target.files&&e.target.files[0];if(!file)return;const statusEl=document.getElementById('backupStatus');
+ try{
+  const parsed=JSON.parse(await file.text());const imported=Array.isArray(parsed)?parsed:(Array.isArray(parsed.userEntries)?parsed.userEntries:(Array.isArray(parsed.entries)?parsed.entries:null));
+  if(!imported)throw new Error('এই JSON ফাইলত userEntries বা entries তালিকা পোৱা নগ’ল।');
+  let added=0,skipped=0;
+  for(const raw of imported){if(!raw||typeof raw!=='object'||!String(raw.roman||'').trim()){skipped++;continue;}
+   if(allWords().some(x=>normalize(x.roman)===normalize(raw.roman))){skipped++;continue;}
+   userWords.push({id:raw.id||('restored-'+Date.now()+'-'+added),glyph:String(raw.glyph||''),roman:String(raw.roman).trim(),meaning:String(raw.meaning||''),assamese:String(raw.assamese||''),spelling:String(raw.spelling||''),page:String(raw.page||''),sourceNote:String(raw.sourceNote||''),status:raw.status||'pending'});added++;
+  }
+  localStorage.setItem(USER_WORDS_KEY,JSON.stringify(userWords));renderDictionary(lookup.value);statusEl.textContent=`Restore সম্পূৰ্ণ। ${added}টা নতুন নথি যোগ হ’ল; ${skipped}টা নথি বাদ পৰিল।`;
+ }catch(err){statusEl.textContent='Restore কৰিব নোৱাৰিলে: '+err.message;}e.target.value='';
+});
+
+// Supabase cloud sync: SDK is loaded from the official CDN; RLS SQL is displayed in the UI.
+const CLOUD_CONFIG_KEY="taiAhomSmartWriter.supabaseConfig.v1";
+let cloudClient=null,cloudUser=null;
+const cloudStatus=document.getElementById('cloudStatus');
+function setCloudStatus(message){cloudStatus.textContent=message;}
+function readCloudConfig(){try{return JSON.parse(localStorage.getItem(CLOUD_CONFIG_KEY)||"{}");}catch(e){return {};}}
+function initCloudClient(){
+ const cfg=readCloudConfig();document.getElementById('supabaseUrl').value=cfg.url||'';document.getElementById('supabaseAnonKey').value=cfg.key||'';
+ if(!cfg.url||!cfg.key){cloudClient=null;return null;}
+ if(!window.supabase||!window.supabase.createClient){setCloudStatus('Supabase library লোড নহ’ল। ইণ্টাৰনেট সংযোগ পৰীক্ষা কৰক।');return null;}
+ try{
+  cloudClient=window.supabase.createClient(cfg.url,cfg.key);
+  cloudClient.auth.getSession().then(({data,error})=>{if(error){setCloudStatus('Session পঢ়িব নোৱাৰিলে: '+error.message);return;}cloudUser=data.session?.user||null;setCloudStatus(cloudUser?'Cloud-ত লগ-ইন আছে: '+cloudUser.email:'Project সংৰক্ষিত। Email Login Link পঠিয়াওক।');});
+  cloudClient.auth.onAuthStateChange((_event,session)=>{cloudUser=session?.user||null;if(cloudUser)setCloudStatus('Cloud-ত লগ-ইন আছে: '+cloudUser.email+'।');});
+  return cloudClient;
+ }catch(e){setCloudStatus('Supabase configuration ভুল: '+e.message);cloudClient=null;return null;}
+}
+document.getElementById('saveCloudConfig').addEventListener('click',()=>{
+ const url=document.getElementById('supabaseUrl').value.trim().replace(/\/+$/,''),key=document.getElementById('supabaseAnonKey').value.trim();
+ if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)){setCloudStatus('Project URL সঠিক নহয়।');return;}
+ if(!key){setCloudStatus('Publishable key বা legacy anon public key লিখক।');return;}
+ localStorage.setItem(CLOUD_CONFIG_KEY,JSON.stringify({url,key}));initCloudClient();setCloudStatus('সংযোগৰ তথ্য এই Browser-ত সংৰক্ষিত হ’ল।');
+});
+document.getElementById('sendMagicLink').addEventListener('click',async()=>{
+ if(!cloudClient&&!initCloudClient()){setCloudStatus('আগতে Supabase Project URL আৰু public key সংৰক্ষণ কৰক।');return;}
+ const email=document.getElementById('cloudEmail').value.trim();if(!email){setCloudStatus('Email address লিখক।');return;}
+ setCloudStatus('Login Link পঠিওৱা হৈছে...');
+ const {error}=await cloudClient.auth.signInWithOtp({email,options:{emailRedirectTo:location.href.split('#')[0]}});
+ setCloudStatus(error?'Login Link পঠিয়াব নোৱাৰিলে: '+error.message:'Email-লৈ Login Link পঠিওৱা হৈছে।');
+});
+document.getElementById('cloudSync').addEventListener('click',async()=>{
+ if(!cloudClient&&!initCloudClient()){setCloudStatus('আগতে Supabase সংযোগৰ তথ্য সংৰক্ষণ কৰক।');return;}
+ const {data:sessionData,error:sessionError}=await cloudClient.auth.getSession();
+ if(sessionError||!sessionData.session){setCloudStatus('আগতে Email Login Link-ৰ জৰিয়তে লগ-ইন কৰক।');return;}
+ const user=sessionData.session.user;cloudUser=user;setCloudStatus('Cloud-ৰ সৈতে Sync চলি আছে...');
+ try{
+  const rows=userWords.map(x=>({user_id:user.id,entry_id:String(x.id),glyph:x.glyph||'',roman:x.roman,meaning:x.meaning||'',assamese:x.assamese||'',spelling:x.spelling||'',page:String(x.page||''),source_note:x.sourceNote||'',status:x.status||'pending',updated_at:new Date().toISOString()}));
+  if(rows.length){const {error}=await cloudClient.from('dictionary_entries').upsert(rows,{onConflict:'user_id,entry_id'});if(error)throw error;}
+  const {data,error}=await cloudClient.from('dictionary_entries').select('entry_id,glyph,roman,meaning,assamese,spelling,page,source_note,status,updated_at').eq('user_id',user.id);
+  if(error)throw error;
+  let added=0,updated=0;const localById=new Map(userWords.map((x,i)=>[String(x.id),i]));
+  for(const r of (data||[])){const item={id:r.entry_id,glyph:r.glyph||'',roman:r.roman,meaning:r.meaning||'',assamese:r.assamese||'',spelling:r.spelling||'',page:r.page||'',sourceNote:r.source_note||'',status:r.status||'pending'};
+   const idx=localById.get(String(r.entry_id));if(idx===undefined){if(!allWords().some(x=>normalize(x.roman)===normalize(item.roman))){userWords.push(item);localById.set(String(item.id),userWords.length-1);added++;}}else{userWords[idx]=item;updated++;}
+  }
+  localStorage.setItem(USER_WORDS_KEY,JSON.stringify(userWords));renderDictionary(lookup.value);
+  setCloudStatus(`Cloud Sync সম্পূৰ্ণ। ${rows.length}টা local নথি পঠিওৱা হ’ল; ${added}টা নতুনকৈ আহিল; ${updated}টা আপডেট হ’ল।`);
+ }catch(err){setCloudStatus('Cloud Sync বিফল: '+(err.message||String(err))+'। Table আৰু RLS SQL পৰীক্ষা কৰক।');}
+});
+document.getElementById('cloudSignOut').addEventListener('click',async()=>{
+ if(!cloudClient&&!initCloudClient()){setCloudStatus('Cloud configuration পোৱা নগ’ল।');return;}
+ const {error}=await cloudClient.auth.signOut();cloudUser=null;setCloudStatus(error?'Logout বিফল: '+error.message:'Cloud Logout সম্পূৰ্ণ। Local অভিধান ফোনত থাকিব।');
+});
+document.getElementById('copySupabaseSql').addEventListener('click',async()=>{
+ try{await navigator.clipboard.writeText(document.getElementById('supabaseSql').textContent);setCloudStatus('SQL Copy কৰা হ’ল।');}
+ catch(e){setCloudStatus('Copy নহ’ল। SQL দীঘলকৈ টিপি Select All কৰি Copy কৰক।');}
+});
+initCloudClient();
+
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;let recognition;
+if(SpeechRecognition){recognition=new SpeechRecognition();recognition.continuous=true;recognition.interimResults=true;recognition.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript+(e.results[i].isFinal?' ':'');document.getElementById('voiceText').value=t;};recognition.onerror=e=>document.getElementById('voiceStatus').textContent='Voice Input error: '+e.error;recognition.onend=()=>document.getElementById('voiceStatus').textContent='Voice Input বন্ধ হৈছে।';}
+document.getElementById('startVoice').onclick=()=>{if(!recognition){document.getElementById('voiceStatus').textContent='এই Browser-ত Speech Recognition সমৰ্থিত নহয়।';return;}recognition.lang=document.getElementById('speechLang').value;recognition.start();document.getElementById('voiceStatus').textContent='শুনি আছোঁ...';};
+document.getElementById('stopVoice').onclick=()=>{if(recognition)recognition.stop();};
+document.getElementById('searchVoice').onclick=()=>{lookup.value=document.getElementById('voiceText').value;showFeature('dictionary');renderDictionary(lookup.value);};
+
+</script>
+</body></html>
